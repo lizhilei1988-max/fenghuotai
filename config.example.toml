@@ -1,0 +1,241 @@
+# ============================================================
+# 烽火台 · 配置文件
+# 用法：复制成 config.toml 再填（或运行 python3 run.py setup，向导会帮你填）
+#   cp config.example.toml config.toml
+# 所有时间都是【北京时间】
+# config.toml 里有你的密钥，已写进 .gitignore，不会被传到 GitHub
+#
+# 下面以"工业富联（601138）"作为完整示例。盯别的股票时，改 [general] 的代码和名称，
+# 再把 [stock] 的行业知识卡、keywords.toml 的关键词、[peers] 的联动名单换成你自己的。
+# ============================================================
+
+[general]
+stock_code = "601138"          # 股票代码（6 位）
+stock_name = "工业富联"          # 股票简称
+data_dir = "~/fenghuotai_data"  # 数据库、日志、报告、下载的图片 PDF 都放这里
+log_level = "INFO"
+dry_run = false                # true = 不真正推送，只打印到日志（调试用）
+
+[stock]
+# 这只股票的其他叫法（英文名、简称、外号），用来在消息里认出"说的是它"
+aliases = ["FII", "工富联", "Foxconn Industrial Internet"]
+# 这只股票所在的板块，会写进 AI 的分级规则和报告栏目
+sector = "科技板块（AI 算力、半导体、光模块等）"
+# AI 扮演的角色
+analyst_role = "专注 A 股 AI 算力产业链的资深分析师"
+# 行业知识卡：AI 判断每条消息、写每份报告时都会先读它。写得越具体，判断越准。
+# 建议包括：公司是做什么的、股价主要被什么驱动、关键的上下游和同业、常见的利好利空
+profile = """
+【监控对象】工业富联（601138.SH，英文 FII），鸿海精密（富士康，台股 2317）控股的 A 股上市公司。
+【主营业务】三大板块：云计算（AI 服务器、通用服务器、机柜级整机，当前核心增长驱动）、通信及移动网络设备（含数据中心交换机、精密结构件）、工业互联网。
+【核心逻辑】股价主要由 AI 算力需求驱动：英伟达新一代 GPU / 机柜产品（GB200、GB300、Rubin 等）的出货节奏，大型云厂商（微软、Meta、亚马逊、谷歌、甲骨文）与 OpenAI 等的资本开支，决定 AI 服务器订单；台积电先进封装（CoWoS）和 HBM 内存的产能决定 GPU 供给上限。
+【重要关联】母公司鸿海每月初公布月营收，常被视为工业富联业绩的先行指标；同业包括广达、纬创、纬颖、英业达、超微电脑、戴尔、浪潮信息。
+【常见利好】大客户订单或出货超预期、英伟达产品顺利量产或上调指引、云厂商上调资本开支、新大模型发布带动算力需求预期、鸿海月营收强劲、券商上调评级或目标价、公司回购或增持。
+【常见利空】英伟达产品延期或良率问题、云厂商下调资本开支、出口管制或关税加码（集团海外产能涉及墨西哥、越南等地）、大股东减持、毛利率下滑、同业财报不及预期。
+【注意】SEC 公告指英伟达、戴尔等美国公司向美国证监会提交的官方文件，可信度为 A；其中 8-K 第 2.02 项是业绩公告。AI 服务器业务营收大但毛利率偏低，市场同时关心"量"和"利润率"。iPhone 组装类新闻主要关联鸿海，对工业富联影响有限。
+"""
+# 红色（重大）、黄色（重要）分别举哪些例子。留空用通用说法
+red_examples = "公司公告（业绩、重大合同、减持、停牌）；大客户订单或出货重大变化；英伟达产品节奏变化，或黄仁勋关于需求、出货、供应链的重要表态；监管或出口管制政策；股价异动并找到原因。"
+yellow_examples = "券商评级或目标价调整；鸿海月营收；同业财报；大公司发布新一代大模型；黄仁勋的其他公开讲话或行程；产能扩张；e 互动重要回复；多个群同时热议的传闻。"
+# 可选：你的持仓情况，写进开盘 / 收盘分析的规则里。例如 "用户持有该股，持仓不变、不做 T"。不想写就留空
+position_note = ""
+
+[calendar]
+# A 股休市日（周末自动跳过，这里只填法定节假日）。格式 "YYYY-MM-DD"
+# 交易所每年年底公布下一年的休市安排，到时补进来
+holidays = []
+# 每月固定要提醒的事，写进早报"今日关注"。from / to 是每月的几号到几号
+monthly = [
+  { title = "本周鸿海可能公布上月营收（通常在每月初）", from = 1, to = 7 },
+]
+
+# ================= 信息来源 =================
+
+[feishu]
+# 飞书群：用你自己的飞书账号读你加入的群（付费群进不了机器人，所以用本人身份）
+# 设置方法：docs/信息来源接入.md 第一节；装好 lark-cli 并登录后，运行 python3 run.py setup-feishu 勾选要监控的群
+enabled = false
+cli = "lark-cli"               # lark-cli 命令路径；launchd 找不到时填完整路径，如 /opt/homebrew/bin/lark-cli
+identity = "user"              # user = 以你本人身份读取；bot = 用机器人身份（只能读机器人在的群）
+download_resources = true      # 下载图片和 PDF（图片要看图识字需打开 [api] vision_enabled）
+chats = [
+  # { id = "oc_xxxxxxxx", name = "群名称1" },
+]
+# 群里发言可信度高的人（显示名），他们的消息可信度至少为 C
+trusted_senders = []
+
+[x]
+# X（推特）三种接法，选一种，详见 docs/信息来源接入.md 第二节：
+#   "api"   = 用你自己的 xAI API key，程序直接搜 X（最省事，按量付费）
+#   "inbox" = 收件箱：Grok Bot 或其他能定时搜索的 AI 助手，把结果写成 JSON 文件放进 inbox_dir，程序去读
+#             （运行 python3 run.py x-routine 生成给助手的例行任务说明）
+#   "off"   = 不接 X
+mode = "off"
+# 搜 X 用的关键词（一句话写清楚要盯什么）
+search_topics = "工业富联、Foxconn Industrial Internet、鸿海、Foxconn、Hon Hai、英伟达、NVIDIA、黄仁勋、GB300、Rubin、AI 服务器、大模型发布、云厂商资本开支、台积电 CoWoS、HBM、芯片出口管制"
+# 你关注的 X 账号：程序会单独看这些账号的新帖（api 模式每 10 个账号多一次调用）
+accounts = []                  # 例如 ["@nvidia", "@somebody"]
+# 可信度高的账号：它们的消息可信度至少为 C
+trusted_handles = []
+# --- api 模式 ---
+xai_api_key = ""
+xai_model = "grok-4.7"         # 以 xAI 官网当前的模型名为准
+# --- inbox 模式 ---
+inbox_dir = "~/fenghuotai_data/x_inbox"
+stale_minutes_trading = 45     # 盘中超过这么久没有新文件就推【系统】提醒
+stale_minutes_other = 180
+
+[xueqiu]
+# 雪球个股讨论。雪球有反爬，默认关闭；要用时先运行 scripts/雪球浏览器登录.command 登录，再运行 python3 run.py xueqiu-test
+enabled = false
+symbol = ""                    # 留空 = 按股票代码自动生成，如 SH601138
+mode = "auto"                  # auto = 先普通请求，被拦了用浏览器；browser = 直接用浏览器；requests = 只用普通请求
+chrome_path = ""               # 一般不用填，自动找 /Applications/Google Chrome.app
+browser_profile = ""           # 浏览器资料目录，留空 = 数据文件夹/xueqiu_browser
+cookie = ""
+use_browser_cookie = false
+
+[quotes]
+enabled = true
+symbol = ""                    # 留空 = 用上面的股票代码
+# 对比基准（ETF 代码），用于报告里的对比和板块走势
+[quotes.benchmarks]
+"沪深300ETF" = "510300"
+"科创50ETF" = "588000"
+"半导体ETF" = "512480"
+"人工智能ETF" = "515070"
+"通信ETF" = "515880"
+
+[announcements]
+enabled = true                 # 公司公告（巨潮，被拦时自动改用东方财富）
+sse_interaction = true         # 上证 e 互动（沪市股票）
+
+[overseas]
+enabled = true
+# 早报用：隔夜美股、台股等关联标的（雅虎财经代码）
+symbols = { "英伟达" = "NVDA", "超微电脑" = "SMCI", "戴尔" = "DELL", "费城半导体" = "^SOX", "纳斯达克" = "^IXIC", "鸿海" = "2317.TW", "广达" = "2382.TW", "纬颖" = "6669.TW" }
+
+[sec]
+# 美国证监会 EDGAR：监控美国大客户、同业的官方公告（8-K / 10-Q / 10-K），免费、无需 key。默认关闭
+enabled = false
+# SEC 要求带上真实联系方式，打开前必须填，例如 "fenghuotai 你的名字 you@example.com"
+user_agent = ""
+# 要监控的公司：名称 = CIK 编号（在 sec.gov 搜索公司即可看到）。盯工业富联时留空会用内置示例名单
+# companies = { "英伟达" = 1045810, "戴尔" = 1571996 }
+# core = ["英伟达", "戴尔"]   # 其中最重要的几家，公告直接标优先
+
+[filter]
+# X / 科技新闻里的政治、宗教宣传类内容（明慧网、大纪元一类）系统已内置屏蔽，
+# 命中的帖子会丢弃，发帖账号自动拉黑。飞书群等其他来源不做这项过滤。
+block_terms = []      # 追加屏蔽词，例如 ["某某网"]
+block_authors = []    # 追加要拉黑的 X 账号，例如 ["@someaccount"]
+
+# ================= AI =================
+
+[api]
+# 通用 AI 接口：任何兼容 OpenAI 格式的服务都能用。默认所有环节（消息定级、报告、分析）都用它。
+# 常见填法（模型名以各家官网当前公布的为准）：
+#   DeepSeek        base_url = "https://api.deepseek.com"                           model = "deepseek-chat"
+#   Kimi 开放平台    base_url = "https://api.moonshot.cn/v1"                         model = 填官网当前模型名
+#   通义千问         base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"  model = 填官网当前模型名
+#   智谱             base_url = "https://open.bigmodel.cn/api/paas/v4"               model = 填官网当前模型名
+#   OpenAI          base_url = "https://api.openai.com/v1"                          model = 填官网当前模型名
+name = "通用 API"               # 在切换台和推送里显示的名字，比如 "DeepSeek"
+base_url = "https://api.deepseek.com"
+model = "deepseek-chat"
+api_key = ""
+link = ""                       # 服务商控制台地址（切换台上"看剩余额度"的链接），可留空
+temperature = 0.2
+no_temperature = false          # 个别模型不接受 temperature 参数时改成 true
+timeout_seconds = 180
+max_output_tokens = 8000             # 单次输出上限，按服务商允许的最大值填（填大了程序会按报错自动改小）
+reasoning_headroom = 2000       # 会"先思考再回答"的模型，思考也占输出上限，每次额外多留这么多 token
+batch_size = 40                 # 每次打包判断的消息条数（额度紧张时自动加大）
+# 看图识字（飞书群里的图片）：模型要支持图片输入才能开
+vision_enabled = false
+vision_model = ""               # 留空 = 用上面的 model
+vision_max_per_day = 60
+# ---- 额度管家 ----
+requests_per_5h = 250           # 本程序每 5 小时最多调用多少次
+report_reserve = 30             # 其中给早午晚报和群整理预留的次数
+audit_sample_per_day = 60       # 每天抽查"噪音"消息的条数（1 次调用）
+
+# ---- 下面三家是可选的：用你已有的订阅额度，在「AI 切换台」里排进兜底顺序 ----
+# 注意：用订阅额度跑自动程序，是否符合各家的使用条款请自己确认，存在被暂停权益的风险。
+
+[antigravity]
+# 谷歌反重力命令行（agy）。安装：scripts/安装反重力.command
+enabled = false
+judge_model = "gemini-4-hydrogen"
+judge_effort = "medium"
+report_model = "gemini-4-neon"
+report_effort = "medium"
+timeout_seconds = 300
+
+[grok_cli]
+# Grok 命令行（~/.grok/bin/grok），先在终端运行 grok login。启用后在切换台里会看到它
+enabled = false
+
+[devin]
+# Devin 命令行。登录：scripts/Devin登录.command
+enabled = false
+auto_install = false
+model = ""
+timeout_seconds = 600
+
+[tushare]
+# 可选：tushare 增强数据（开盘啦涨停原因 / 题材、游资明细、热榜、历史回补）。
+# 不填也能用，三图复盘的基础数据来自东方财富免费接口。部分接口需要较高的 tushare 积分
+token = ""
+url = ""                        # 留空 = 官方 http://api.tushare.pro
+min_interval_seconds = 1.2
+
+# ================= 推送 =================
+
+[wxpusher]
+# 微信推送：到 https://wxpusher.zjiecode.com 注册应用，拿到 appToken；关注应用后拿到你的 UID
+app_token = ""
+uids = []                       # 例如 ["UID_xxxx"]
+topic_ids = []
+
+[push]
+max_singles_per_hour = 8        # 每小时红+黄单条推送上限，超过后改为 10 分钟打包
+overflow_batch_minutes = 10
+yellow_offhours_batch_minutes = 60
+blue_trading_batch_minutes = 60
+
+[anomaly]
+fast_move_pct = 2.0             # 5 分钟内涨跌幅
+day_levels = [3.0, 5.0, 7.0]    # 日内首次越过
+volume_ratio = 3.0              # 5 分钟成交量 / 近 20 日同时段均值
+diverge_pct = 3.0               # 与沪深300 的偏离
+cooldown_minutes = 30
+
+[reports]
+morning = "08:30"
+noon = "11:35"
+close = "15:35"
+evening = "21:00"
+weekly = "20:00"                # 周日
+
+[fupan]
+# 三图复盘工作台和实时看盘台
+port = 8848                     # 网页地址 http://127.0.0.1:8848
+open_draft = "09:33"            # 个股开盘初稿
+close = "15:40"                 # 三图复盘
+lhb = "18:30"                   # 龙虎榜公布后再更新一次
+big_trade_yuan = 5000000        # 个股专区：单笔多少元算大单
+
+# 联动看板名单（实时看盘台的个股专区）。不填时只有盯工业富联才用内置示例名单
+# [peers]
+# groups = [
+#   ["服务器整机", [["000977", "浪潮信息"], ["603019", "中科曙光"]]],
+#   ["光模块/CPO", [["300308", "中际旭创"], ["300502", "新易盛"]]],
+# ]
+# boards = ["90.BK1161"]        # 东财概念 / 行业指数代码
+# us = ["us.IXIC", "usNVDA"]     # 美股（腾讯行情代码）
+
+[health]
+heartbeat_url = ""              # 外部心跳地址（如 healthchecks.io 的 ping 链接），电脑死机时由它提醒你
+heartbeat_minutes = 5
+alert_cooldown_minutes = 60

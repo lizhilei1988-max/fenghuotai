@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 切换台</title>
+<link rel="icon" href="/icon-ai.png">
+<style>
+:root{--bg:#050a14;--panel:rgba(14,26,48,.72);--line:rgba(0,229,255,.18);--line2:rgba(0,229,255,.38);--fg:#d8e6ff;--muted:#7f93b5;--cyan:#00e5ff;--violet:#7c4dff;--pink:#ff3d71;--amber:#ffb300;--ok:#00e3a0;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+--c-agy:#00e5ff;--c-grok:#ffb300;--c-kimi:#7c4dff;--c-devin:#ff3d71}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{background:radial-gradient(1000px 500px at 85% -10%,rgba(124,77,255,.14),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(0,229,255,.12),transparent 60%),linear-gradient(rgba(0,229,255,.035) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(0,229,255,.035) 1px,transparent 1px) 0 0/32px 32px,var(--bg);min-height:100vh}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;padding:10px 20px;background:rgba(5,10,20,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.08em}.logo img{width:26px;height:26px}
+.logo b{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:17px}
+.mid{flex:1;color:var(--muted);font:12px var(--mono);display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+a{color:var(--cyan);text-decoration:none}
+main{padding:16px 20px 60px;display:grid;gap:16px;max-width:1500px;margin:0 auto}
+h2{font-size:14px;color:var(--muted);font-weight:500;margin:6px 0 0;letter-spacing:.06em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.provs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1200px){.provs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.provs{grid-template-columns:1fr}main{padding:12px}}
+.pv{border-top:3px solid var(--pc);display:flex;flex-direction:column;gap:10px}
+.pv .hd{display:flex;align-items:center;gap:8px}
+.pv .nm{font-size:17px;font-weight:600;color:var(--pc)}
+.pv .full{font-size:12px;color:var(--muted)}
+.st{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;min-height:38px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;margin-top:5px;box-shadow:0 0 10px currentColor;background:currentColor}
+.ok{color:var(--ok)}.bad{color:var(--pink)}.wait{color:var(--amber)}.off{color:var(--muted)}
+.st .why{color:var(--fg)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font:12px var(--mono)}
+.nums div{background:rgba(5,10,20,.5);border:1px solid rgba(0,229,255,.08);border-radius:8px;padding:6px 8px}
+.nums .k{color:var(--muted);font-size:11px;font-family:inherit}.nums .v{font-size:17px;color:var(--fg)}.nums .s{color:var(--muted);font-size:11px}
+.spark{height:34px;display:flex;align-items:flex-end;gap:2px}
+.spark i{flex:1;background:var(--pc);opacity:.75;border-radius:2px 2px 0 0;min-height:1px}
+.spark-l{display:flex;justify-content:space-between;font:10px var(--mono);color:var(--muted);margin-top:2px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:12.5px;color:var(--fg);background:rgba(10,19,36,.8);border:1px solid var(--line2);border-radius:8px;padding:5px 11px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,229,255,.25)}
+button:disabled{opacity:.4;cursor:default;box-shadow:none}
+button.warn{border-color:rgba(255,61,113,.5)}button.warn:hover{border-color:var(--pink);box-shadow:0 0 12px rgba(255,61,113,.3)}
+button.go{border-color:rgba(0,227,160,.5)}
+.tip{font-size:11.5px;color:var(--muted)}
+.cap{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.cap input{width:64px;background:rgba(5,10,20,.7);border:1px solid var(--line2);color:var(--fg);border-radius:6px;padding:3px 6px;font:12px var(--mono)}
+.tasks{display:grid;gap:10px}
+.tk{display:grid;grid-template-columns:260px minmax(0,1fr) 250px;gap:16px;align-items:center}
+@media (max-width:1100px){.tk{grid-template-columns:1fr}}
+.tk .t1 b{font-size:15px}.tk .t1 .d{font-size:12px;color:var(--muted);margin-top:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--pc);color:var(--pc);background:rgba(5,10,20,.55);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;cursor:pointer;transition:.15s;user-select:none}
+.chip:hover{box-shadow:0 0 12px var(--pc)}
+.chip.first{background:var(--pc);color:#050a14;font-weight:600}
+.chip.first .ord{background:rgba(5,10,20,.25);color:#050a14}
+.chip.out{border-style:dashed;opacity:.5;padding-right:12px}
+.chip.out:hover{opacity:1}
+.chip.down{text-decoration:line-through;opacity:.55}
+.chip .ord{font:11px var(--mono);border-radius:999px;padding:0 6px;background:rgba(255,255,255,.08)}
+.chip .x{font-size:13px;line-height:1;padding:0 5px;border-radius:50%;opacity:.7}.chip .x:hover{opacity:1;background:rgba(255,61,113,.3)}
+.arrow{color:var(--muted);font-size:12px}
+.mdl{margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+select{background:rgba(5,10,20,.8);color:var(--fg);border:1px solid var(--line2);border-radius:6px;padding:3px 6px;font:12px inherit}
+.now{font-size:12.5px}
+.now .who{font-weight:600}
+.now .sub{color:var(--muted);font-size:11.5px;margin-top:3px}
+.flag{display:inline-block;font-size:11px;padding:0 7px;border-radius:999px;border:1px solid currentColor;margin-left:4px}
+.log{font-size:12.5px;max-height:260px;overflow:auto}
+.log div{padding:5px 0;border-bottom:1px solid rgba(0,229,255,.07)}.log .t{font:11px var(--mono);color:var(--muted);margin-right:8px}
+.g2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}@media (max-width:1000px){.g2{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b1730;border:1px solid var(--line2);border-radius:10px;padding:9px 16px;font-size:13px;display:none;z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:90vw}
+.toast.err{border-color:var(--pink)}
+.help{font-size:12.5px;color:var(--muted);line-height:1.8}
+.help b{color:var(--fg);font-weight:500}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="/icon-ai.png" alt=""><b>AI 切换台</b></div>
+  <div class="mid"><span id="clock">—</span><span>每 20 秒自动刷新</span><span id="xbot"></span></div>
+  <a href="/">三图复盘工作台</a><a href="/live">实时看盘台</a>
+</header>
+<main>
+  <h2>各家 AI 的状态和用量</h2>
+  <div class="provs" id="provs"></div>
+
+  <h2>每个环节用谁　<span class="tip">点一家就设成首选；虚线的点一下加到兜底；× 移出。首选用不了时，自动按顺序交给下一家</span></h2>
+  <div class="tasks" id="tasks"></div>
+
+  <div class="g2">
+    <div class="panel">
+      <h2 style="margin:0 0 8px">操作记录</h2>
+      <div class="log" id="log"></div>
+    </div>
+    <div class="panel help">
+      <h2 style="margin:0 0 8px">怎么用</h2>
+      <div><b>某家额度快没了：</b>在上面它的卡片点「停用」，所有用到它的环节马上自动交给各自的下一家。额度刷新后点「恢复」。</div>
+      <div><b>只换一个环节：</b>在那一行点想用的那家，它就变成首选，原来的首选自动排到兜底。</div>
+      <div><b>额度自动用完时：</b>不用管，程序会自动跳到下一家，推一条【系统】消息给你，恢复后自动切回。</div>
+      <div><b>剩余额度：</b>这里统计的是烽火台自己用掉多少；各家套餐还剩多少，点卡片上的「看剩余额度」去官网看。</div>
+      <div><b>不在这里管的：</b>X 收件箱模式下负责搜 X 的外部助手（如 Grok Bot），它用自己的例行任务。</div>
+      <div style="margin-top:10px"><button class="warn" id="reset">全部恢复为默认分工</button></div>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S = null, busy = false, resetArmed = 0;
+const COLOR = {agy:"var(--c-agy)", grok:"var(--c-grok)", kimi:"var(--c-kimi)", devin:"var(--c-devin)"};
+const fmtTok = n => n >= 1e8 ? (n/1e8).toFixed(1)+"亿" : n >= 1e4 ? (n/1e4).toFixed(n>=1e6?0:1)+"万" : String(n||0);
+
+function toast(msg, err){ const t=$("#toast"); t.textContent=msg; t.className="toast"+(err?" err":""); t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none", err?6000:3500); }
+
+async function load(){
+  try{
+    const r = await fetch("/api/ai", {cache:"no-store"}); const j = await r.json();
+    if(j.error) throw new Error(j.error);
+    S = j; render();
+  }catch(e){ $("#clock").textContent = "读取失败：" + e.message; }
+}
+async function act(body){
+  if(busy) return; busy = true;
+  try{
+    const r = await fetch("/api/ai", {method:"POST", headers:{"Content-Type":"application/json","X-Fupan":"1"}, body: JSON.stringify(body)});
+    const j = await r.json();
+    if(!r.ok || j.error) throw new Error(j.error || r.status);
+    S = j.status; render(); toast("已生效：" + j.msg);
+  }catch(e){ toast("没成功：" + e.message, true); }
+  finally{ busy = false; }
+}
+
+function stClass(p){ if(p.paused) return "off"; if(p.ok) return "ok"; if(p.until) return "wait"; return "bad"; }
+function stLabel(p){ if(p.paused) return "已停用"; if(p.ok) return "可用"; if(p.until) return "自动暂停"; return "用不了"; }
+
+function render(){
+  $("#clock").textContent = "北京时间 " + S.now;
+  const xb = S.extra && S.extra.grok_bot;
+  if(xb) $("#xbot").textContent = "X 收件箱最近收到结果：" + xb.last + (xb.minutes!=null ? "（" + xb.minutes + " 分钟前）" : "");
+  // 各家卡片
+  $("#provs").innerHTML = S.order.map(k => {
+    const p = S.providers[k], u = S.usage.providers[k], sp = S.usage.spark[k] || [];
+    const mx = Math.max(1, ...sp);
+    const nTasks = S.tasks.filter(t => t.chain.includes(k)).length;
+    const nFirst = S.tasks.filter(t => t.effective === k).length;
+    const cap = (k === "grok" || k === "devin") ? `<div class="cap">每日上限 <input type="number" min="0" max="2000" value="${p.cap}" id="cap-${k}"> 次 <button data-cap="${k}">改</button> <span>今天已用 ${p.used_today}</span></div>` : "";
+    return `<div class="panel pv" style="--pc:${COLOR[k]}">
+      <div class="hd"><span class="nm">${esc(p.name)}</span><span class="full">${esc(p.full)}</span></div>
+      <div class="st ${stClass(p)}"><span class="dot"></span><div><b>${stLabel(p)}</b>　<span class="why">${esc(p.why)}</span></div></div>
+      <div class="nums">
+        <div><div class="k">近 5 小时</div><div class="v">${u.h5.calls}<span class="s"> 次</span></div><div class="s">${fmtTok(u.h5.tokens)} token</div></div>
+        <div><div class="k">今天</div><div class="v">${u.today.calls}<span class="s"> 次</span></div><div class="s">${fmtTok(u.today.tokens)} token</div></div>
+        <div><div class="k">近 7 天</div><div class="v">${u.d7.calls}<span class="s"> 次</span></div><div class="s">${fmtTok(u.d7.tokens)} token</div></div>
+      </div>
+      <div><div class="spark" title="最近 24 小时每小时调用次数">${sp.map(v=>`<i style="height:${Math.round(v/mx*100)}%" title="${v} 次"></i>`).join("")}</div>
+      <div class="spark-l"><span>24 小时前</span><span>正在负责 ${nFirst} 个环节 · 出现在 ${nTasks} 个环节</span><span>现在</span></div></div>
+      ${cap}
+      <div class="btns">
+        ${p.paused || p.until ? `<button class="go" data-resume="${k}">${p.paused ? "恢复使用" : "立刻重试"}</button>` : ""}
+        ${!p.paused ? `<button class="warn" data-pause="${k}" data-h="0">停用</button><button class="warn" data-pause="${k}" data-h="5">停用 5 小时</button>` : ""}
+        ${k !== "devin" ? `<button data-all="${k}">全部环节首选它</button>` : ""}
+      </div>
+      <div class="tip">${esc(p.tip)}　<a href="${esc(p.link)}" target="_blank" rel="noopener">看剩余额度 ↗</a></div>
+    </div>`;
+  }).join("");
+  // 环节
+  $("#tasks").innerHTML = S.tasks.map(t => {
+    const inChain = t.chain.map((k, i) => {
+      const p = S.providers[k];
+      const cls = "chip" + (i === 0 ? " first" : "") + (p.ok ? "" : " down");
+      const x = t.chain.length > 1 ? `<span class="x" data-rm="${t.key}|${k}" title="移出">×</span>` : "";
+      return (i ? `<span class="arrow">→</span>` : "") + `<span class="${cls}" style="--pc:${COLOR[k]}" data-pri="${t.key}|${k}" title="${i===0?"首选":"点一下设为首选"}${p.ok?"":"（现在用不了："+esc(p.why)+"）"}"><span class="ord">${i===0?"首选":"兜底"+i}</span>${esc(p.name)}${x}</span>`;
+    }).join("");
+    const outs = t.allowed.filter(k => !t.chain.includes(k)).map(k => `<span class="chip out" style="--pc:${COLOR[k]}" data-add="${t.key}|${k}" title="加到兜底的最后">+ ${esc(S.providers[k].name)}</span>`).join("");
+    const mdl = t.chain.filter(k => S.model_choices[k]).map(k => `<label>${esc(S.providers[k].name)} 用 <select data-mdl="${t.key}|${k}">${S.model_choices[k].map(([v, lab]) => `<option value="${esc(v)}" ${v === (t.models[k]||"") ? "selected" : ""}>${esc(lab)}</option>`).join("")}</select></label>`).join("");
+    const eff = t.effective;
+    const effTxt = eff ? `<span class="who" style="color:${COLOR[eff]}">${esc(S.providers[eff].name)}</span>${t.models[eff] ? " · " + esc(t.models[eff]) : ""}${eff !== t.chain[0] ? `<span class="flag wait">首选用不了，兜底中</span>` : ""}` : `<span class="bad who">没有可用的 AI</span><span class="flag bad">消息先存着</span>`;
+    const L = t.last || {};
+    const last = L.t ? `最近一次：${esc(S.providers[L.prov]?.name || L.prov)} ${esc(L.t)} ${L.ok ? '<span class="ok">✓</span>' : '<span class="bad">✗ ' + esc((L.err||"").slice(0,40)) + "</span>"}` : "最近一次：还没有记录";
+    const per = (S.usage.per_task || {})[t.key] || {};
+    const perTxt = Object.keys(per).length ? "今天：" + Object.entries(per).map(([k,n]) => `${S.providers[k]?.name||k} ${n} 次`).join("，") : "";
+    return `<div class="panel tk">
+      <div class="t1"><b>${esc(t.name)}</b><div class="d">${esc(t.desc)}</div></div>
+      <div><div class="chips">${inChain}${outs ? `<span class="arrow">　</span>${outs}` : ""}</div>${mdl ? `<div class="mdl">${mdl}</div>` : ""}</div>
+      <div class="now">现在由：${effTxt}<div class="sub">${last}</div><div class="sub">${perTxt}</div></div>
+    </div>`;
+  }).join("");
+  $("#log").innerHTML = (S.log || []).map(l => `<div><span class="t">${esc(l.t)}</span>${esc(l.text)}</div>`).join("") || '<div class="tip">还没有操作</div>';
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-rm],[data-pri],[data-add],[data-pause],[data-resume],[data-all],[data-cap],#reset");
+  if(!el || !S) return;
+  if(el.dataset.rm){ e.stopPropagation(); const [task, k] = el.dataset.rm.split("|"); const t = S.tasks.find(x=>x.key===task); return act({action:"chain", task, chain: t.chain.filter(x=>x!==k)}); }
+  if(el.dataset.pri){ const [task, k] = el.dataset.pri.split("|"); const t = S.tasks.find(x=>x.key===task); if(t.chain[0]===k) return toast(S.providers[k].name + " 已经是首选"); return act({action:"primary", task, provider:k}); }
+  if(el.dataset.add){ const [task, k] = el.dataset.add.split("|"); const t = S.tasks.find(x=>x.key===task); return act({action:"chain", task, chain:[...t.chain, k]}); }
+  if(el.dataset.pause) return act({action:"pause", provider:el.dataset.pause, hours: Number(el.dataset.h)});
+  if(el.dataset.resume) return act({action:"resume", provider:el.dataset.resume});
+  if(el.dataset.all) return act({action:"all_primary", provider:el.dataset.all});
+  if(el.dataset.cap) return act({action:"cap", provider:el.dataset.cap, n: Number($("#cap-"+el.dataset.cap).value)});
+  if(el.id === "reset"){
+    if(Date.now() - resetArmed > 4000){ resetArmed = Date.now(); el.textContent = "再点一次确认恢复默认"; setTimeout(()=>el.textContent="全部恢复为默认分工", 4000); return; }
+    resetArmed = 0; el.textContent = "全部恢复为默认分工"; return act({action:"reset"});
+  }
+});
+document.addEventListener("change", e => {
+  const el = e.target.closest("[data-mdl]"); if(!el) return;
+  const [task, k] = el.dataset.mdl.split("|"); act({action:"model", task, provider:k, model: el.value});
+});
+load(); setInterval(() => { if(!busy && !document.querySelector("select:focus,input:focus")) load(); }, 20000);
+</script>
+</body>
+</html>

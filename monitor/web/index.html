@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三图复盘工作台</title>
+<link rel="icon" href="/icon.png">
+<style>
+:root{
+  --bg:#050a14; --bg2:#0a1324; --panel:rgba(14,26,48,.72); --line:rgba(0,229,255,.18); --line2:rgba(0,229,255,.38);
+  --fg:#d8e6ff; --muted:#7f93b5; --cyan:#00e5ff; --violet:#7c4dff; --pink:#ff3d71; --amber:#ffb300;
+  --up:#ff4d6d; --down:#00e3a0; --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{background:
+  radial-gradient(1200px 600px at 80% -10%,rgba(124,77,255,.18),transparent 60%),
+  radial-gradient(900px 500px at -10% 10%,rgba(0,229,255,.12),transparent 60%),
+  linear-gradient(rgba(0,229,255,.035) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(90deg,rgba(0,229,255,.035) 1px,transparent 1px) 0 0/32px 32px,var(--bg);min-height:100vh}
+a{color:var(--cyan)}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:18px;padding:12px 24px;background:rgba(5,10,20,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.08em}
+.logo img{width:28px;height:28px}
+.logo b{background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;color:transparent;font-size:17px}
+.hdr-mid{flex:1;display:flex;gap:18px;align-items:center;color:var(--muted);font-family:var(--mono);font-size:12px;flex-wrap:wrap}
+.hdr-mid .dot{width:8px;height:8px;border-radius:50%;background:var(--down);box-shadow:0 0 10px var(--down);display:inline-block;margin-right:6px}
+select,button,textarea{font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--line2);border-radius:8px}
+select{padding:5px 10px;font-family:var(--mono)}
+button{padding:6px 14px;cursor:pointer;transition:.2s}
+button:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.35)}
+.wrap{display:grid;grid-template-columns:180px 1fr;gap:0}
+nav{position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);padding:20px 12px;border-right:1px solid var(--line)}
+nav a{display:block;padding:8px 12px;margin-bottom:4px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px;border-left:2px solid transparent}
+nav a:hover,nav a.on{color:var(--fg);background:rgba(0,229,255,.07);border-left-color:var(--cyan)}
+main{padding:20px 28px 60px;min-width:0}
+h2{font-size:16px;letter-spacing:.06em;margin:34px 0 4px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:4px;height:16px;background:linear-gradient(var(--cyan),var(--violet));border-radius:2px;box-shadow:0 0 10px var(--cyan)}
+h3{font-size:13px;color:var(--muted);font-weight:500;margin:0 0 10px;letter-spacing:.04em}
+.quote{color:var(--muted);font-size:12px;margin:0 0 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.panel::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;box-shadow:inset 0 0 30px rgba(0,229,255,.04)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.hero{display:grid;grid-template-columns:300px 1fr;gap:14px;margin-top:6px}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-family:var(--mono);font-size:28px;line-height:1.25;margin-top:4px;text-shadow:0 0 18px rgba(0,229,255,.25)}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px;font-family:var(--mono)}
+.up{color:var(--up)} .down{color:var(--down)} .warn{color:var(--amber)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid currentColor;font-size:12px;letter-spacing:.1em}
+.tbl{overflow:auto;max-height:440px;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{position:sticky;top:0;background:#0b1730;color:var(--muted);font-weight:500;text-align:left;padding:7px 10px;white-space:nowrap;border-bottom:1px solid var(--line2)}
+td{padding:6px 10px;border-bottom:1px solid rgba(0,229,255,.07);vertical-align:top}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+tr:hover td{background:rgba(0,229,255,.04)}
+.empty{color:var(--muted);padding:12px}
+.txt{white-space:pre-wrap;line-height:1.7;font-size:13.5px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:rgba(10,19,36,.6)}
+summary{cursor:pointer;color:var(--cyan);font-weight:500}
+textarea{width:100%;min-height:72px;padding:8px 10px;margin:4px 0 10px;resize:vertical}
+label{font-size:12px;color:var(--muted)}
+.alert{display:flex;gap:10px;padding:9px 12px;border-radius:10px;margin-bottom:8px;background:rgba(255,179,0,.06);border:1px solid rgba(255,179,0,.25)}
+.alert.bad{background:rgba(255,61,113,.07);border-color:rgba(255,61,113,.35)}
+.alert.good{background:rgba(0,227,160,.06);border-color:rgba(0,227,160,.3)}
+svg text{fill:var(--muted);font-family:var(--mono);font-size:11px}
+.tip{position:fixed;pointer-events:none;background:#0b1730;border:1px solid var(--line2);border-radius:8px;padding:5px 9px;font:12px var(--mono);display:none;z-index:20;box-shadow:0 0 18px rgba(0,229,255,.25)}
+.foot{color:var(--muted);font-size:12px;margin-top:40px;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr} nav{display:none} .hero{grid-template-columns:1fr} .g2{grid-template-columns:1fr}}
+</style>
+<script src="/drill.js"></script>
+<style>.kclick{cursor:pointer;transition:.15s}.kclick:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.3)}.kclick .k::after{content:" ›";color:var(--cyan)}</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="/icon.png" alt=""><b>三图复盘工作台</b></div>
+  <div class="hdr-mid"><span><span class="dot" id="live"></span><span id="status">加载中…</span></span><span id="clock"></span></div>
+  <label>交易日 <select id="date"></select></label>
+  <button id="reload">刷新</button>
+</header>
+<div class="wrap">
+<nav id="nav">
+  <a href="#s-top">总览</a><a href="#s-emotion">① 情绪地图</a><a href="#s-money">② 资金地图</a><a href="#s-theme">题材与游资</a><a href="#s-risk">③ 风险地图</a>
+  <a href="#s-picks">④ 重点票与计划</a><a href="#s-fii">⑤ {{STOCK}}与舆情</a><a href="#s-notes">⑥ 我的复盘</a><a href="#s-trend">⑦ 历史走势</a><a href="#s-about">数据说明</a>
+</nav>
+<main>
+  <section id="s-top">
+    <div class="hero">
+      <div class="panel" style="text-align:center">
+        <h3>市场情绪温度</h3>
+        <svg id="gauge" viewBox="0 0 260 160" width="100%" height="170"></svg>
+        <div><span class="badge" id="phase">—</span></div>
+        <div class="quote" id="hint" style="margin-top:8px"></div>
+      </div>
+      <div class="grid g4" id="kpis"></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>今日结论（AI 根据数字写）</h3><div class="txt" id="narr">—</div></div>
+  </section>
+
+  <section id="s-emotion">
+    <h2>① 情绪地图 · 市场是热还是冷，资金敢不敢接力</h2>
+    <p class="quote">情绪好，做错都有人救；情绪差，做对也没利润。先看天气，再看账户。</p>
+    <div class="grid g2">
+      <div class="panel"><h3>温度分项（每项 0–20）</h3><div id="parts"></div></div>
+      <div class="panel"><h3>分层晋级率（昨天 k 板 → 今天 k+1 板）</h3><div class="tbl" id="t-promo"></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>连板梯队（2 板及以上）</h3><div id="ladder"></div></div>
+    <div class="panel" style="margin-top:14px"><h3>板块涨停潮（≥3 只涨停算强势）</h3><div class="tbl" id="t-sectors"></div></div>
+  </section>
+
+  <section id="s-money">
+    <h2>② 资金地图 · 钱往哪流，谁在主导</h2>
+    <p class="quote">情绪是天气，资金是水流。搞清楚谁在玩，才知道该用哪种策略。</p>
+    <div class="panel" id="bigsmall" style="margin-bottom:14px"></div>
+    <div class="grid g2">
+      <div class="panel"><h3>成交额前 20</h3><div class="tbl" id="t-top20"></div></div>
+      <div class="panel"><h3>板块主力资金（亿）</h3><div id="flows"></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>龙虎榜（约 17:30 公布，18:30 更新）</h3><div class="tbl" id="t-lhb"></div></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="panel"><h3>净买最多的营业部 / 北向</h3><div class="tbl" id="t-seats"></div></div>
+      <div class="panel"><h3>板块晋级率</h3><div class="tbl" id="t-secpromo"></div></div>
+    </div>
+  </section>
+
+  <section id="s-theme">
+    <h2>题材主线与游资追踪</h2>
+    <p class="quote">按开盘啦的真实涨停原因分题材，看主线持续了几天；再看知名游资今天买了什么。数据来自 tushare。</p>
+    <div class="grid g2">
+      <div class="panel"><h3>最强板块（几天几板、连板家数）</h3><div class="tbl" id="t-cpt"></div></div>
+      <div class="panel"><h3>今日题材涨停数（开盘啦口径）</h3><div id="themes"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="panel"><h3>知名游资今日动向</h3><div class="tbl" id="t-yzsum"></div></div>
+      <div class="panel"><h3>游资买卖明细（按净买排序）</h3><div class="tbl" id="t-yz"></div></div>
+    </div>
+  </section>
+
+  <section id="s-risk">
+    <h2>③ 风险地图 · 哪里是雷区</h2>
+    <p class="quote">盯着赚钱效应看，你会冲动；盯着亏钱效应看，你会冷静。在下跌的地方找风险，比在上涨的地方找机会更重要。</p>
+    <div id="alerts"></div>
+    <div class="grid g2" style="margin-top:6px">
+      <div class="panel"><h3>跌停股</h3><div class="tbl" id="t-dt"></div><h3 style="margin-top:14px">跌停集中的行业</h3><div class="tbl" id="t-dtc"></div></div>
+      <div class="panel"><h3>大面股（昨日涨停今大跌 / 冲高回落 ≥10%）</h3><div class="tbl" id="t-damian"></div></div>
+    </div>
+  </section>
+
+  <section id="s-picks">
+    <h2>④ 重点票与明日计划</h2>
+    <p class="quote">它们强，板块就强；它们弱，板块就弱。带着计划看盘，心态是稳的。</p>
+    <div class="grid g2">
+      <div class="panel"><h3>重点票候选（程序按规则挑）</h3><div class="tbl" id="t-picks"></div></div>
+      <div class="panel"><h3>明日观察清单</h3><div class="tbl" id="t-plan"></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>次日验证：昨天的候选今天表现</h3><div class="quote" id="verify-sum"></div><div class="tbl" id="t-verify"></div></div>
+  </section>
+
+  <section id="s-fii">
+    <h2>⑤ {{STOCK}}与舆情</h2>
+    <div class="grid g4" id="fii-kpis"></div>
+    <div class="panel" style="margin-top:14px"><h3>每日分析</h3><div id="analysis"></div></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="panel"><h3>今天采到的信息</h3><div class="tbl" id="t-srcs"></div></div>
+      <div class="panel"><h3>东财人气榜前 30</h3><div class="tbl" id="t-pop"></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>同花顺热榜前 30</h3><div class="tbl" id="t-hot"></div></div>
+    <div class="panel" style="margin-top:14px"><h3>重要事件（AI 分级）</h3><div class="tbl" id="t-events"></div></div>
+    <div class="panel" style="margin-top:14px"><h3>雪球与飞书群整理</h3><div id="forum"></div></div>
+  </section>
+
+  <section id="s-notes">
+    <h2>⑥ 我的复盘</h2>
+    <p class="quote">今天的卖点有没有跳出模式？盈利能不能复刻？亏损有没有超出模式？只存在你这台 Mac 上。</p>
+    <div class="panel">
+      <div style="font-family:var(--mono);margin-bottom:8px">日期 <span id="n-date">—</span></div>
+      <label>我选的重点票（5–8 只，写上类型）</label><textarea id="n-picks"></textarea>
+      <label>明天的计划：跟踪哪些板块、看哪些票的开盘、什么信号多看两眼、什么信号要谨慎</label><textarea id="n-plan"></textarea>
+      <label>今天的操作复盘：卖点 / 盈利能否复刻 / 亏损是否超出模式 / 下次怎么改</label><textarea id="n-review" style="min-height:110px"></textarea>
+      <button id="n-save">保存</button> <span id="n-msg" style="font-size:12px;margin-left:8px"></span>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>以往的复盘</h3><div class="tbl" id="t-notes"></div></div>
+  </section>
+
+  <section id="s-trend">
+    <h2>⑦ 历史走势</h2>
+    <div class="grid g2">
+      <div class="panel"><h3>情绪温度</h3><div id="c-temp"></div></div>
+      <div class="panel"><h3>涨停 / 跌停家数</h3><div id="c-zt"></div></div>
+      <div class="panel"><h3>亏钱效应（跌停 + 大面）</h3><div id="c-loss"></div></div>
+      <div class="panel"><h3>{{STOCK}}涨跌幅 %</h3><div id="c-fii"></div></div>
+    </div>
+  </section>
+
+  <section id="s-about">
+    <h2>数据说明</h2>
+    <details><summary>指标怎么算</summary><div class="txt">炸板率 = 炸板数 ÷（涨停数 + 炸板数）。
+昨日涨停今日平均：昨天涨停的票今天的平均涨跌幅；为负说明市场在杀接力。
+连板晋级率：昨天涨停股里今天继续涨停的比例；分层看 1进2、2进3……
+大面股：昨天涨停今天跌 5% 以上，或日内从最高点回落 10% 以上。
+情绪温度：涨停数量（20→100 只）、封板质量（炸板率 50%→10%）、连板高度（2→7 板）、晋级动能（10%→40%）、亏钱效应（跌停+大面 40→3 只）五项各折算 0–20 分，阈值是经验值，参考开源项目 DragonBoard 的五项划分。
+阶段：≥75 高潮、<25 冰点；其余按和前一天的温度变化分为退潮、修复、发酵、混沌。
+重点票候选：日内龙头（强势板块里最先封板）、避风港（大盘弱时逆势的大市值票，或收在最高价附近的大成交票）、弱转强（断板后反包）、新突破（60 日涨幅 ≤15% 的放量首板）。</div></details>
+    <details><summary>取数来源与用时</summary><div id="meta"></div></details>
+    <div class="foot">数据：东方财富（涨跌停池、行情、板块资金、龙虎榜、人气榜）与本地数据库，每个交易日 15:40 和 18:30 在这台 Mac 上自动生成。所有数字由程序计算，AI 只写结论。本页是信息整理，不构成投资建议。</div>
+  </section>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else e.setAttribute(k, v); } for (const c of kids) if (c != null) e.append(c instanceof Node ? c : String(c)); return e; };
+const PCT = new Set(['pct','yzt_avg','top20_avg','median_pct','vs_median','fii_pct','pct60','drawdown','picks_avg','pct_yday','pct_today','pct_chg']);
+const RATE = new Set(['zb_rate','yzt_up_ratio','promo','rate','turnover']);
+const SIGN = new Set(['pct_yday','pct_today','pct_chg','pct','yzt_avg','top20_avg','median_pct','vs_median','fii_pct','main_net_yi','net_yi','inst_net_yi','drawdown']);
+function fmt(f, v) {
+  if (v === null || v === undefined || v === '') return '—';
+  if (typeof v === 'boolean') return v ? '是' : '否';
+  if (typeof v === 'number') {
+    if (PCT.has(f)) return (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+    if (RATE.has(f)) return v.toFixed(1) + '%';
+    if (f.endsWith('_yi')) return v.toFixed(2);
+    if (Number.isInteger(v)) return v.toLocaleString('zh-CN');
+    return v.toFixed(2);
+  }
+  return String(v);
+}
+const cls = (f, v) => typeof v === 'number' && SIGN.has(f) ? (v > 0 ? 'up' : v < 0 ? 'down' : '') : '';
+function table(target, rows, cols) {
+  const box = $(target); box.replaceChildren();
+  if (!rows || !rows.length) { box.append(el('div', {class: 'empty'}, '今天没有')); return; }
+  const t = el('table'), tr = el('tr');
+  cols.forEach(([f, label]) => tr.append(el('th', {}, label)));
+  t.append(el('thead', {}, tr));
+  const tb = el('tbody');
+  for (const r of rows) {
+    const row = el('tr');
+    cols.forEach(([f]) => { const v = r[f]; const td = el('td', {class: (typeof v === 'number' ? 'n ' : '') + cls(f, v)}, fmt(f, v)); if (f === 'level' && (v === '警报' || v === '🔴')) td.className += ' up'; if (f === 'level' && v === '机会') td.className += ' down'; row.append(td); });
+    tb.append(row);
+  }
+  t.append(tb); box.append(t);
+}
+function kpi(k, v, s, c = '') { return el('div', {class: 'panel kpi'}, el('div', {class: 'k'}, k), el('div', {class: 'v ' + c}, v), s ? el('div', {class: 's'}, s) : null); }
+const tip = $('#tip');
+function showTip(ev, text) { tip.textContent = text; tip.style.display = 'block'; tip.style.left = (ev.clientX + 12) + 'px'; tip.style.top = (ev.clientY - 30) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (tag, a = {}) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
+
+function gauge(score) {
+  const g = $('#gauge'); g.replaceChildren();
+  const defs = sv('defs'); const lg = sv('linearGradient', {id: 'gg', x1: '0', x2: '1'});
+  [['0', '#00e3a0'], ['.5', '#00e5ff'], ['.8', '#7c4dff'], ['1', '#ff3d71']].forEach(([o, c]) => lg.append(sv('stop', {offset: o, 'stop-color': c})));
+  defs.append(lg); g.append(defs);
+  const arc = (a0, a1, r) => { const p = (a) => [130 + r * Math.cos(Math.PI * (1 - a)), 140 - r * Math.sin(Math.PI * (1 - a))]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
+  g.append(sv('path', {d: arc(0, 1, 105), stroke: 'rgba(0,229,255,.12)', 'stroke-width': 16, fill: 'none', 'stroke-linecap': 'round'}));
+  const s = Math.max(0, Math.min(100, score || 0)) / 100;
+  if (s > 0) g.append(sv('path', {d: arc(0, s, 105), stroke: 'url(#gg)', 'stroke-width': 16, fill: 'none', 'stroke-linecap': 'round', style: 'filter:drop-shadow(0 0 8px rgba(0,229,255,.7))'}));
+  const t = sv('text', {x: 130, y: 128, 'text-anchor': 'middle', style: 'fill:#d8e6ff;font-size:46px;font-family:var(--mono)'}); t.textContent = score ?? '—'; g.append(t);
+  [['冰点', 0.02], ['高潮', 0.98]].forEach(([l, a]) => { const x = 130 + 120 * Math.cos(Math.PI * (1 - a)); const tx = sv('text', {x, y: 156, 'text-anchor': a < .5 ? 'start' : 'end'}); tx.textContent = l; g.append(tx); });
+}
+function bars(target, rows, max = 20) {
+  const box = $(target); box.replaceChildren();
+  for (const r of rows) {
+    const w = Math.max(0, Math.min(100, (r.score || 0) / max * 100));
+    box.append(el('div', {style: 'display:grid;grid-template-columns:70px 1fr 44px;gap:10px;align-items:center;margin:8px 0'},
+      el('span', {style: 'color:var(--muted);font-size:12px'}, r.item),
+      el('div', {style: 'height:12px;border-radius:6px;background:rgba(0,229,255,.08);overflow:hidden'}, el('div', {style: `height:100%;width:${w}%;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 12px rgba(0,229,255,.6)`})),
+      el('span', {style: 'font-family:var(--mono);text-align:right'}, (r.score || 0).toFixed(1))));
+  }
+}
+function hbars(target, rows) {
+  const box = $(target); box.replaceChildren();
+  if (!rows.length) { box.append(el('div', {class: 'empty'}, '今天没有')); return; }
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  rows.forEach((r) => box.append(el('div', {style: 'display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:12px'},
+    el('span', {}, r.label),
+    el('div', {style: 'height:10px;border-radius:5px;background:rgba(0,229,255,.08);overflow:hidden'}, el('div', {style: `height:100%;width:${r.value / max * 100}%;background:linear-gradient(90deg,var(--violet),var(--pink));box-shadow:0 0 10px rgba(255,61,113,.5)`})),
+    el('span', {style: 'font-family:var(--mono);text-align:right'}, r.value))));
+}
+function ladder(rows) {
+  const box = $('#ladder'); box.replaceChildren();
+  const hi = rows.filter((r) => r.boards >= 2);
+  if (!hi.length) { box.append(el('div', {class: 'empty'}, '今天没有连板股')); return; }
+  const by = {}; hi.forEach((r) => (by[r.boards] = by[r.boards] || []).push(r));
+  Object.keys(by).map(Number).sort((a, b) => b - a).forEach((b) => {
+    const line = el('div', {style: 'display:flex;gap:10px;align-items:flex-start;margin:6px 0'});
+    line.append(el('div', {style: `flex:0 0 54px;text-align:center;font-family:var(--mono);padding:4px 0;border-radius:8px;border:1px solid var(--line2);color:${b >= 4 ? 'var(--pink)' : b >= 3 ? 'var(--violet)' : 'var(--cyan)'}`}, b + '板'));
+    const chips = el('div', {style: 'display:flex;flex-wrap:wrap;gap:6px'});
+    by[b].forEach((r) => { const c = el('span', {style: 'padding:3px 9px;border-radius:7px;background:rgba(0,229,255,.06);border:1px solid var(--line);font-size:12px;cursor:default'}, r.name, el('span', {style: 'color:var(--muted);margin-left:6px;font-size:11px'}, r.sector));
+      c.addEventListener('mousemove', (ev) => showTip(ev, `${r.reason ? r.reason + ' · ' : ''}${r.code} 首封 ${r.first_time} 炸板${r.breaks}次 封单${fmt('fund_yi', r.fund_yi)}亿 换手${fmt('turnover', r.turnover)}`)); c.addEventListener('mouseleave', hideTip); chips.append(c); });
+    line.append(chips); box.append(line);
+  });
+}
+function flows(rows) {
+  const box = $('#flows'); box.replaceChildren();
+  if (!rows.length) { box.append(el('div', {class: 'empty'}, '今天没有')); return; }
+  const max = Math.max(...rows.map((r) => Math.abs(r.main_net_yi || 0)), 1);
+  rows.forEach((r) => { const v = r.main_net_yi || 0, w = Math.abs(v) / max * 50;
+    box.append(el('div', {style: 'display:grid;grid-template-columns:110px 1fr 60px;gap:8px;align-items:center;margin:4px 0;font-size:12px'},
+      el('span', {title: r.kind}, r.name),
+      el('div', {style: 'position:relative;height:10px'}, el('div', {style: `position:absolute;top:0;height:10px;border-radius:5px;${v >= 0 ? 'left:50%' : `right:50%`};width:${w}%;background:${v >= 0 ? 'var(--up)' : 'var(--down)'};box-shadow:0 0 10px ${v >= 0 ? 'rgba(255,77,109,.6)' : 'rgba(0,227,160,.6)'}`}), el('div', {style: 'position:absolute;left:50%;top:-3px;width:1px;height:16px;background:var(--line2)'})),
+      el('span', {class: 'n ' + cls('main_net_yi', v), style: 'font-family:var(--mono);text-align:right'}, fmt('main_net_yi', v)))); });
+}
+function line(target, rows, series) {
+  const box = $(target); box.replaceChildren();
+  const pts = rows.filter((r) => series.some(([f]) => typeof r[f] === 'number'));
+  if (!pts.length) { box.append(el('div', {class: 'empty'}, '还没有数据')); return; }
+  const W = Math.max(300, box.clientWidth || 500), H = 180, m = {l: 40, r: 12, t: 12, b: 24};
+  const vals = pts.flatMap((r) => series.map(([f]) => r[f]).filter((v) => typeof v === 'number'));
+  let lo = Math.min(0, ...vals), hi = Math.max(1, ...vals); if (hi === lo) hi = lo + 1;
+  const x = (i) => pts.length === 1 ? (m.l + W - m.r) / 2 : m.l + i * (W - m.l - m.r) / (pts.length - 1);
+  const y = (v) => H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b);
+  const s = sv('svg', {viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img'});
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; s.append(sv('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'rgba(0,229,255,.08)'})); const t = sv('text', {x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end'}); t.textContent = Math.round(v * 10) / 10; s.append(t); }
+  const step = Math.ceil(pts.length / 6);
+  pts.forEach((r, i) => { if (i % step === 0 || i === pts.length - 1) { const t = sv('text', {x: x(i), y: H - 6, 'text-anchor': 'middle'}); t.textContent = r.date.slice(5); s.append(t); } });
+  series.forEach(([f, label, color]) => {
+    const p = pts.map((r, i) => typeof r[f] === 'number' ? [x(i), y(r[f])] : null).filter(Boolean);
+    if (p.length > 1) s.append(sv('path', {d: 'M' + p.map((q) => q.join(',')).join('L'), fill: 'none', stroke: color, 'stroke-width': 2, style: `filter:drop-shadow(0 0 4px ${color})`}));
+    pts.forEach((r, i) => { if (typeof r[f] !== 'number') return; const c = sv('circle', {cx: x(i), cy: y(r[f]), r: 4, fill: color}); c.addEventListener('mousemove', (ev) => showTip(ev, `${r.date} ${label} ${fmt(f, r[f])}`)); c.addEventListener('mouseleave', hideTip); s.append(c); });
+  });
+  box.append(s);
+}
+function texts(target, rows, kinds, openAll) {
+  const box = $(target); box.replaceChildren();
+  const rs = (rows || []).filter((r) => kinds.includes(r.kind));
+  if (!rs.length) { box.append(el('div', {class: 'empty'}, '今天还没有')); return; }
+  rs.forEach((r, i) => { const d = el('details'); if (openAll || i === 0) d.open = true; d.append(el('summary', {}, r.kind + (r.source ? `（${r.source}）` : '')), el('div', {class: 'txt', style: 'margin-top:8px'}, r.text)); box.append(d); });
+}
+
+let DATA = null, NOTES = {};
+const DRILL = {
+  zt: () => openDrill(`${DATA.summary.date} 涨停`, (DATA.ladder || []).map((r) => ({...r, time: (r.first_time || '').slice(0, 5)})), [['time', '首封'], ['name', '名称'], ['code', '代码'], ['boards', '板数', 'n'], ['stat', '近期'], ['sector', '题材'], ['reason', '涨停原因'], ['industry', '行业'], ['fmv_yi', '流通市值亿', 'n'], ['turnover', '换手%', 'n'], ['fund_yi', '封单亿', 'n'], ['breaks', '炸板次', 'n']], {digits: {boards: 0, breaks: 0}}),
+  zb: () => openDrill(`${DATA.summary.date} 炸板`, DATA.zb_rows || [], [['time', '首封'], ['name', '名称'], ['code', '代码'], ['pct', '收盘涨幅', 'pct'], ['sector', '行业'], ['breaks', '开板次', 'n'], ['fmv_yi', '流通市值亿', 'n'], ['turnover', '换手%', 'n']], {digits: {breaks: 0}}),
+  dt: () => openDrill(`${DATA.summary.date} 跌停`, DATA.dt || [], [['name', '名称'], ['code', '代码'], ['pct', '涨跌幅', 'pct'], ['boards', '连续跌停', 'n'], ['tags', '备注'], ['sector', '行业'], ['amount_yi', '成交额亿', 'n'], ['turnover', '换手%', 'n'], ['pct60', '60日涨幅%', 'n']], {digits: {boards: 0}}),
+};
+const ck = (node, key) => { node.classList.add('kclick'); node.title = '点击查看完整名单，再点个股看详情'; node.addEventListener('click', () => DATA && DRILL[key]()); return node; };
+async function getJSON(u) { const r = await fetch(u, {cache: 'no-store'}); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status); return r.json(); }
+function render(f) {
+  DATA = f; const s = f.summary || {}, fii = f.fii || {};
+  $('#status').textContent = `数据：${s.date} · 生成于 ${f.meta?.generated_at || '—'}${(f.meta?.errors || []).length ? ' · 有 ' + f.meta.errors.length + ' 项取数失败' : ''}`;
+  gauge(s.temp); $('#phase').textContent = s.phase || '—';
+  $('#phase').style.color = {高潮: 'var(--pink)', 发酵: 'var(--violet)', 修复: 'var(--cyan)', 混沌: 'var(--amber)', 退潮: 'var(--down)', 冰点: 'var(--down)'}[s.phase] || 'var(--fg)';
+  $('#hint').textContent = s.phase_hint || '';
+  const K = $('#kpis'); K.replaceChildren(
+    ck(kpi('涨停（点开看名单）', fmt('zt', s.zt), `跌停 ${fmt('dt', s.dt)} · 炸板 ${fmt('zb', s.zb)}`, 'up'), 'zt'),
+    ck(kpi('跌停（点开看名单）', fmt('dt', s.dt), '含昨日涨停今跌停', s.dt ? 'down' : ''), 'dt'),
+    ck(kpi('炸板率（点开看炸板）', fmt('zb_rate', s.zb_rate), `炸板 ${fmt('zb', s.zb)} 只 · 涨停后被打开`, (s.zb_rate || 0) > 30 ? 'warn' : ''), 'zb'),
+    kpi('昨日涨停今日平均', fmt('yzt_avg', s.yzt_avg), `上涨占比 ${fmt('yzt_up_ratio', s.yzt_up_ratio)}`, cls('yzt_avg', s.yzt_avg)),
+    kpi('最高板', `${fmt('max_boards', s.max_boards)} 板`, s.max_name || '—'),
+    kpi('连板晋级率', fmt('promo', s.promo), `断层：${s.gaps || '—'}`),
+    kpi('两市成交额（亿）', fmt('amount_yi', s.amount_yi), `涨 ${fmt('up', s.up)} / 跌 ${fmt('down', s.down)}`),
+    kpi('亏钱效应（跌停+大面）', fmt('loss', s.loss), `较昨天：${s.loss_trend || '—'}`, s.loss_trend === '扩散' ? 'up' : s.loss_trend === '收敛' ? 'down' : ''),
+    kpi('强势板块', fmt('strong_sectors', s.strong_sectors), `龙虎榜 ${fmt('lhb_count', s.lhb_count)} 只`));
+  $('#narr').textContent = f.narrative || '—';
+  bars('#parts', f.temp_parts || []);
+  table('#t-promo', f.promotion, [['level', '层级'], ['yesterday', '昨天'], ['today', '晋级'], ['rate', '晋级率'], ['names', '晋级的票']]);
+  ladder(f.ladder || []);
+  table('#t-sectors', f.sectors, [['sector', '板块'], ['count', '涨停'], ['max_boards', '最高板'], ['leader', '龙头'], ['core', '中军'], ['structure', '结构'], ['followers', '跟风']]);
+  $('#bigsmall').replaceChildren(el('b', {}, '大票 vs 小票：'), s.big_vs_small || '—', el('span', {style: 'color:var(--muted);margin-left:10px;font-family:var(--mono);font-size:12px'}, `前20上涨 ${fmt('top20_up', s.top20_up)} 只 · 平均 ${fmt('top20_avg', s.top20_avg)} · 全市场中位数 ${fmt('median_pct', s.median_pct)}`));
+  table('#t-top20', f.top20, [['rank', '#'], ['name', '名称'], ['pct', '涨跌幅'], ['amount_yi', '成交额（亿）'], ['main_net_yi', '主力净流入（亿）']]);
+  flows(f.flows || []);
+  table('#t-lhb', f.lhb, [['name', '名称'], ['pct', '涨跌幅'], ['net_yi', '净买（亿）'], ['inst_net_yi', '机构净买（亿）'], ['who', '谁在主导'], ['youzi', '知名游资'], ['reason', '上榜原因']]);
+  table('#t-cpt', f.cpt, [['rank', '#'], ['name', '板块'], ['up_stat', '几天几板'], ['days', '连续天数'], ['cons_nums', '连板家数'], ['up_nums', '上涨家数'], ['pct_chg', '涨跌幅']]);
+  hbars('#themes', (f.themes || []).map((r) => ({label: r.theme, value: r.count})));
+  table('#t-yzsum', f.youzi_sum, [['hm_name', '游资'], ['net_yi', '净买（亿）'], ['count', '出手只数'], ['stocks', '买卖的票（净额 亿）']]);
+  table('#t-yz', f.youzi, [['hm_name', '游资'], ['name', '股票'], ['net_yi', '净买（亿）'], ['buy_yi', '买入'], ['sell_yi', '卖出']]);
+  table('#t-hot', f.hot, [['rank', '名次'], ['name', '名称'], ['pct', '涨跌幅'], ['concept', '概念']]);
+  table('#t-verify', f.picks_verify, [['type', '类型'], ['name', '名称'], ['pct_yday', '入选日涨幅'], ['pct_today', '今日涨幅'], ['zt_today', '今日涨停']]);
+  $('#verify-sum').textContent = s.picks_n ? `昨天 ${s.picks_n} 只候选今天平均 ${fmt('pct', s.picks_avg)}，上涨 ${s.picks_up} 只` : '昨天没有候选记录（从下一个交易日开始统计）';
+  table('#t-seats', f.seats, [['seat', '席位'], ['kind', '类型'], ['net_yi', '净买（亿）'], ['stocks', '上榜票数']]);
+  table('#t-secpromo', f.sector_promo, [['sector', '板块'], ['yesterday', '昨日涨停'], ['today', '今日继续'], ['rate', '晋级率'], ['verdict', '判断']]);
+  const A = $('#alerts'); A.replaceChildren(); (f.alerts || []).forEach((a) => A.append(el('div', {class: 'alert ' + (a.level === '警报' ? 'bad' : a.level === '机会' ? 'good' : '')}, el('b', {}, a.level), a.text)));
+  if (!(f.alerts || []).length) A.append(el('div', {class: 'empty'}, '今天没有风险提醒'));
+  table('#t-dt', f.dt, [['name', '名称'], ['sector', '行业'], ['pct', '涨跌幅'], ['boards', '连续跌停'], ['pct60', '60日涨幅'], ['tags', '标签']]);
+  table('#t-dtc', f.dt_common, [['sector', '行业'], ['count', '跌停数']]);
+  table('#t-damian', f.damian, [['name', '名称'], ['type', '类型'], ['pct', '涨跌幅'], ['drawdown', '日内回撤'], ['sector', '行业']]);
+  table('#t-picks', f.picks, [['type', '类型'], ['name', '名称'], ['code', '代码'], ['pct', '涨跌幅'], ['sector', '板块'], ['why', '为什么选它']]);
+  table('#t-plan', f.plan, [['kind', '类别'], ['text', '内容']]);
+  $('#fii-kpis').replaceChildren(
+    kpi('{{STOCK}}收盘', fmt('price', fii.price), `${fmt('pct', fii.pct)} · 比中位数 ${fmt('vs_median', fii.vs_median)}`, cls('pct', fii.pct)),
+    kpi('成交额（亿）', fmt('amount_yi', fii.amount_yi), `全市场第 ${fmt('amount_rank', fii.amount_rank)}`),
+    kpi('主力净流入（亿）', fmt('main_net_yi', fii.main_net_yi), `上龙虎榜：${fmt('on_lhb', fii.on_lhb)}`, cls('main_net_yi', fii.main_net_yi)),
+    kpi('东财人气榜', fmt('popularity_rank', fii.popularity_rank), '名次'));
+  texts('#analysis', f.texts, ['{{STOCK}}收盘分析', '{{STOCK}}开盘分析', '{{STOCK}}开盘初稿']);
+  table('#t-srcs', f.sentiment?.sources, [['source', '来源'], ['count', '条数'], ['red', '🔴'], ['yellow', '🟡'], ['good', '利好'], ['bad', '利空']]);
+  table('#t-pop', f.popular, [['rank', '名次'], ['name', '名称'], ['pct', '涨跌幅'], ['zt', '涨停']]);
+  table('#t-events', f.sentiment?.events, [['level', '等级'], ['time', '时间'], ['title', '事件'], ['impact', '影响'], ['cred', '可信度'], ['sources', '来源数'], ['summary', '摘要']]);
+  texts('#forum', f.texts, ['雪球整理', '飞书群整理']);
+  const H = f.history || [];
+  line('#c-temp', H, [['temp', '温度', '#00e5ff']]);
+  line('#c-zt', H, [['zt', '涨停', '#ff4d6d'], ['dt', '跌停', '#00e3a0']]);
+  line('#c-loss', H, [['loss', '跌停+大面', '#ffb300']]);
+  line('#c-fii', H, [['fii_pct', '涨跌幅%', '#7c4dff']]);
+  table('#meta', f.meta?.sources, [['source', '接口'], ['rows', '行数'], ['seconds', '用时（秒）']]);
+  $('#n-date').textContent = s.date || '—';
+  const n = NOTES[s.date] || {};
+  for (const k of ['picks', 'plan', 'review']) { const t = $('#n-' + k); if (document.activeElement !== t) t.value = n[k] || ''; }
+  table('#t-notes', Object.entries(NOTES).sort((a, b) => b[0].localeCompare(a[0])).map(([d, v]) => ({date: d, ...v})), [['date', '日期'], ['picks', '重点票'], ['plan', '计划'], ['review', '操作复盘']]);
+}
+async function load(date) {
+  try {
+    const [dates, notes] = await Promise.all([getJSON('/api/dates'), getJSON('/api/notes').catch(() => ({}))]);
+    NOTES = notes || {};
+    const sel = $('#date'); const cur = date || sel.value;
+    sel.replaceChildren(...dates.slice().reverse().map((d) => el('option', {value: d}, d)));
+    const f = cur && dates.includes(cur) ? await getJSON('/api/day?date=' + cur) : await getJSON('/api/latest');
+    if (f.summary) sel.value = f.summary.date;
+    render(f);
+    $('#live').style.background = 'var(--down)';
+  } catch (e) { $('#status').textContent = '没取到数据：' + e.message + '（烽火台在运行吗？）'; $('#live').style.background = 'var(--pink)'; }
+}
+$('#date').addEventListener('change', (e) => load(e.target.value));
+$('#reload').addEventListener('click', () => load($('#date').value));
+$('#n-save').addEventListener('click', async () => {
+  const d = DATA?.summary?.date; if (!d) return;
+  const body = {date: d, picks: $('#n-picks').value, plan: $('#n-plan').value, review: $('#n-review').value, saved_at: new Date().toISOString()};
+  try { const r = await fetch('/api/notes', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Fupan': '1'}, body: JSON.stringify(body)}); if (!r.ok) throw new Error(r.status);
+    NOTES[d] = body; $('#n-msg').textContent = '已保存 ' + new Date().toLocaleTimeString('zh-CN'); $('#n-msg').style.color = 'var(--down)'; render(DATA);
+  } catch (e) { $('#n-msg').textContent = '没保存成功：' + e.message; $('#n-msg').style.color = 'var(--up)'; }
+});
+setInterval(() => { $('#clock').textContent = '北京时间 ' + new Date().toLocaleString('zh-CN', {timeZone: 'Asia/Shanghai', hour12: false}); }, 1000);
+const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), {rootMargin: '-40% 0px -55% 0px'});
+document.querySelectorAll('main section').forEach((s) => obs.observe(s));
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => DATA && render(DATA), 200); });
+load();
+// 心跳：告诉程序工作台开着（关着时不生成 AI 结论）；后台补好数据后自动刷新
+let VER = null, BUSY = false;
+async function ping() {
+  try {
+    const j = await (await fetch('/api/ping?page=fupan', {cache: 'no-store'})).json();
+    if (VER !== null && j.ver !== VER) load($('#date').value === DATA?.summary?.date && $('#date').options[0]?.value === DATA?.summary?.date ? null : $('#date').value);
+    VER = j.ver;
+    if (j.busy !== BUSY) { BUSY = j.busy; $('#clock').title = BUSY ? '正在补算今天的三图结论，约 1 分钟后自动刷新' : ''; }
+  } catch (e) { /* 下次再试 */ }
+}
+ping(); setInterval(ping, 30000);
+setInterval(() => load($('#date').value === DATA?.summary?.date && $('#date').options[0]?.value === DATA?.summary?.date ? null : $('#date').value), 10 * 60 * 1000);
+</script>
+</body>
+</html>

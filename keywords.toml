@@ -1,0 +1,62 @@
+# ============================================================
+# 监控词表 · 示例：工业富联（601138）
+# 盯别的股票时，运行 python3 run.py draft-profile 让 AI 起草一份新的（会先备份这个文件），再自己检查
+# 说明见 docs/信息来源接入.md 第五节
+# 作用：给消息打"优先"标记、决定是否值得看图读 PDF、用于异动时回查
+# 注意：文字消息无论是否命中，都会交给 AI 判断；词表不会把消息筛掉
+# 修改后无需重启，程序会自动重新读取
+# ============================================================
+
+[circle1_self]
+label = "本体"
+words = ["工业富联", "富联", "601138", "FII", "Foxconn Industrial Internet", "工富联"]
+
+[circle1_nvidia]
+label = "英伟达"
+words = ["英伟达", "NVIDIA", "Nvidia", "NVDA", "黄仁勋", "Jensen Huang", "老黄", "GTC", "GB200", "GB300", "NVL72", "Rubin", "Blackwell"]
+
+[circle2_parent]
+label = "母公司"
+words = ["鸿海", "鸿海精密", "富士康", "Foxconn", "Hon Hai", "2317", "刘扬伟"]
+downweight = ["iPhone", "招工", "普工", "返费"]
+
+[circle2_models]
+label = "大模型发布"
+words = ["OpenAI", "GPT", "Gemini", "Anthropic", "Claude", "xAI", "Grok", "Llama", "DeepSeek", "通义千问", "Qwen", "豆包", "Kimi", "月之暗面"]
+need_any = ["发布", "新模型", "开源", "训练", "参数", "上线", "推出", "升级"]
+
+[circle2_people]
+label = "关键人物"
+words = ["马斯克", "Musk", "奥特曼", "Altman", "扎克伯格", "Zuckerberg", "纳德拉", "Nadella", "皮查伊", "Pichai", "埃里森", "Ellison", "苏姿丰", "Lisa Su", "魏哲家"]
+need_any = ["算力", "数据中心", "GPU", "芯片", "服务器", "采购", "资本开支", "capex", "超算", "集群"]
+
+[circle2_supply]
+label = "供应链瓶颈"
+words = ["台积电", "TSMC", "CoWoS", "先进封装", "HBM", "SK海力士", "海力士", "三星", "美光", "Micron"]
+
+[circle2_policy]
+label = "政策与大单"
+words = ["出口管制", "实体清单", "关税", "商务部", "BIS", "主权AI", "中东", "沙特", "阿联酋", "星际之门", "Stargate"]
+need_any = ["芯片", "服务器", "数据中心", "AI", "算力", "GPU", "墨西哥", "越南"]
+
+[circle2_altcompute]
+label = "非英伟达算力"
+words = ["AMD", "MI350", "MI400", "MI450", "TPU", "Trainium", "博通", "Broadcom", "ASIC", "自研芯片"]
+need_any = ["服务器", "算力", "数据中心", "订单", "出货"]
+
+[circle2_peers]
+label = "同业"
+words = ["广达", "Quanta", "纬创", "Wistron", "纬颖", "Wiwynn", "英业达", "Inventec", "超微", "Supermicro", "SMCI", "戴尔", "Dell", "浪潮信息"]
+
+[circle3_cloud]
+label = "云厂商与大客户"
+words = ["微软", "Microsoft", "Meta", "亚马逊", "AWS", "谷歌", "Google", "甲骨文", "Oracle"]
+need_any = ["资本开支", "capex", "数据中心", "算力", "服务器", "GPU", "财报", "指引"]
+
+[tech_sector]
+label = "科技板块"
+words = ["科技板块", "科技股", "半导体", "芯片", "算力", "AI", "人工智能", "光模块", "CPO", "PCB", "液冷", "服务器", "交换机", "存储", "国产替代", "科创50", "创业板", "通信设备", "消费电子", "机器人", "数据中心"]
+
+[themes]
+label = "主题词"
+words = ["AI服务器", "AI 服务器", "算力", "机柜", "液冷", "交换机", "800G", "1.6T", "资本开支", "capex", "云厂商", "出货", "良率", "产能", "订单"]
