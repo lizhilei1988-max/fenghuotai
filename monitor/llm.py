@@ -449,7 +449,7 @@ class AIRouter:
         self.cfg, self.db, self.kimi = cfg, db, kimi
         a = cfg.section("antigravity") if hasattr(cfg, "section") else {}
         a = a or {}
-        self.enabled = bool(a.get("enabled", False))  # 可选：用谷歌反重力的订阅额度
+        self.enabled = bool(a.get("enabled", False))  # 可选：谷歌 Antigravity 本地命令行后端
         self.judge_effort = a.get("judge_effort", "medium")
         self.report_effort = a.get("report_effort", "medium")
         self.timeout = int(a.get("timeout_seconds", 300))

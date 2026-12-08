@@ -135,6 +135,7 @@ block_authors = []    # 追加要拉黑的 X 账号，例如 ["@someaccount"]
 [api]
 # 通用 AI 接口：任何兼容 OpenAI 格式的服务都能用。默认所有环节（消息定级、报告、分析）都用它。
 # 常见填法（模型名以各家官网当前公布的为准）：
+#   xAI (Grok，推荐) base_url = "https://api.x.ai/v1"                                model = "grok-4.7"
 #   DeepSeek        base_url = "https://api.deepseek.com"                           model = "deepseek-chat"
 #   Kimi 开放平台    base_url = "https://api.moonshot.cn/v1"                         model = 填官网当前模型名
 #   通义千问         base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"  model = 填官网当前模型名
@@ -160,8 +161,9 @@ requests_per_5h = 250           # 本程序每 5 小时最多调用多少次
 report_reserve = 30             # 其中给早午晚报和群整理预留的次数
 audit_sample_per_day = 60       # 每天抽查"噪音"消息的条数（1 次调用）
 
-# ---- 下面三家是可选的：用你已有的订阅额度，在「AI 切换台」里排进兜底顺序 ----
-# 注意：用订阅额度跑自动程序，是否符合各家的使用条款请自己确认，存在被暂停权益的风险。
+# ---- 下面三项是可选的本地 CLI 后端：默认关闭，可在「AI 切换台」中排进兜底顺序 ----
+# 注意：持续 24/7 自动化运行推荐直接使用上方 [api] 的按量付费官方 API（如 xAI API）；
+# 启用任何本地 CLI 后端前，请自行确认符合对应服务商的使用条款。
 
 [antigravity]
 # 谷歌反重力命令行（agy）。安装：scripts/安装反重力.command
@@ -173,7 +175,7 @@ report_effort = "medium"
 timeout_seconds = 300
 
 [grok_cli]
-# Grok 命令行（~/.grok/bin/grok），先在终端运行 grok login。启用后在切换台里会看到它
+# Grok Build 官方命令行（~/.grok/bin/grok），只读沙箱模式；启用前先在终端完成 grok login
 enabled = false
 
 [devin]

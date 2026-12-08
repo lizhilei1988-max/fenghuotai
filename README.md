@@ -1,261 +1,164 @@
 <div align="center">
 
-<img src="docs/images/banner.png" alt="烽火台 · A 股个股实时情报监控与推送" width="100%">
+<img src="docs/images/banner.png" alt="Fenghuotai · 24/7 AI Equity Intelligence & Market Monitor" width="100%">
 
 <p>
   <a href="https://github.com/lizhilei1988-max/fenghuotai/actions/workflows/tests.yml"><img src="https://github.com/lizhilei1988-max/fenghuotai/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.1.0-22d3ee" alt="Version"></a>
+  <a href="docs/GROK_INTEGRATION.md"><img src="https://img.shields.io/badge/xAI%20%26%20Grok-Ready-000000?logo=x&logoColor=white" alt="xAI & Grok Ready"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/platform-macOS-111111?logo=apple&logoColor=white" alt="macOS">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-818cf8" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/AI%20%E5%8F%AF%E4%B8%80%E9%94%AE%E9%83%A8%E7%BD%B2-AGENTS.md-f472b6" alt="AI 可一键部署">
+  <a href="AGENTS.md"><img src="https://img.shields.io/badge/Agent--Deployable-AGENTS.md-f472b6" alt="Agent Deployable"></a>
 </p>
 
-<p><b>中文</b> · <a href="README_EN.md">English</a></p>
+<p><b>English</b> · <a href="README_CN.md">简体中文</a></p>
 
 </div>
 
-**烽火台**帮你盯住一只 A 股：**24 小时**把散落在飞书付费群、X（推特）、公司公告、上证 e 互动、雪球和实时行情里的消息收拢到一起，交给 AI 逐条分级（🔴 重大 / 🟡 重要 / 🔵 参考 / ⚪ 噪音），重要的**第一时间推到你的微信**。每天自动出早报、午报、收盘报、晚报；收盘后生成「三图复盘工作台」，盘中有「实时看盘台」，用哪家 AI 在「AI 切换台」里点一下就能换。
+**Fenghuotai** (烽火台, *"Beacon Tower"*) is a **local-first, 24/7 AI equity intelligence and market monitoring workstation** designed for individual investors and researchers tracking A-share equities and their global supply chains (e.g., AI server / semiconductor ecosystems).
 
-像烽火台一样：站在高处盯着动静，一有情况立刻点火传信。
+It aggregates real-time signals from **X (via xAI Responses API `x_search` or Grok Bot inbox)**, **Feishu/Lark groups**, **company filings & investor Q&A**, **SEC EDGAR filings (8-K / 10-Q / 10-K)**, **Xueqiu**, and **10-second live market quotes** into a single local SQLite database. An LLM pipeline grades every item (`🔴 Major` / `🟡 Important` / `🔵 Reference` / `⚪ Noise` + `A–D` source credibility), merges cross-source duplicates, detects intraday price/volume anomalies with AI attribution, pushes urgent alerts to WeChat, and renders three local web dashboards (`127.0.0.1` only).
 
 > [!IMPORTANT]
-> 本项目只做信息整理，**不构成任何投资建议**。AI 的判断可能出错，重要信息请以公告和原文为准。
+> This project is for **information organization and research only** — it is **not investment advice**. LLM judgments can be wrong; always verify against primary filings and original sources. The built-in UI and generated reports are currently in Chinese, with full English developer docs and architecture support.
 
-## 截图
+---
+
+## Built with xAI & Grok
+
+Fenghuotai integrates **xAI / Grok** across four layers of its intelligence pipeline (see [docs/GROK_INTEGRATION.md](docs/GROK_INTEGRATION.md) for full details):
+
+1. **Live X Intelligence via xAI Responses API (`x_search`)**: `monitor/llm.py` (`XAI.search`) queries `https://api.x.ai/v1/responses` with native `x_search` tools (`from_date` windowing and `allowed_x_handles` batching) to track breaking supply-chain news, executive commentary, and key industry accounts on X.
+2. **xAI API as a First-Class LLM Backend**: Works out-of-the-box with `https://api.x.ai/v1` (OpenAI-compatible) for high-frequency message grading, cross-source event deduplication/escalation, intraday anomaly attribution, and scheduled briefings (morning / midday / close / evening).
+3. **Grok Build (`grok`) Read-Only Sandbox & Agentic Deployment**:
+   - `monitor/grok_cli.py` wraps the official `grok` CLI in a strict **read-only, tool-disabled sandbox** (`--sandbox read-only`, `--disallowed-tools`, `--no-memory`, `--max-turns 1`, prompt-injection guard) as an optional failover provider in the AI Switchboard.
+   - [AGENTS.md](AGENTS.md) provides a turnkey deployment runbook so **Grok Build** (as well as Claude Code, Codex, or Cursor) can install, configure, and verify the entire system automatically.
+4. **Grok Bot Structured Inbox Workflow**: `python3 run.py x-routine` generates a schema-bound JSON routine so Grok Bot or any scheduled search agent can drop structured X/tech-news digests into `~/fenghuotai_data/x_inbox/`.
+
+---
+
+## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/fupan.jpg" alt="三图复盘工作台"><p align="center"><b>三图复盘工作台</b>：情绪、资金、风险三张地图</p></td>
-    <td width="50%"><img src="docs/images/live.jpg" alt="实时看盘台"><p align="center"><b>实时看盘台</b>：盘中情绪温度、涨跌停分时、提醒</p></td>
+    <td width="50%"><img src="docs/images/fupan.jpg" alt="Post-close 3-Map Review Dashboard"><p align="center"><b>Post-Close 3-Map Review</b>: Sentiment, Capital Flow & Risk maps</p></td>
+    <td width="50%"><img src="docs/images/live.jpg" alt="Intraday Live Market Dashboard"><p align="center"><b>Live Market Dashboard</b>: Intraday sentiment, limit-ups & alerts</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/stock.jpg" alt="个股专区"><p align="center"><b>个股专区</b>：分时、主力资金、关键点位、相关消息</p></td>
-    <td width="50%"><img src="docs/images/ai-switch.jpg" alt="AI 切换台"><p align="center"><b>AI 切换台</b>：每个环节用哪家 AI、额度用量</p></td>
+    <td width="50%"><img src="docs/images/stock.jpg" alt="Single-Stock Live Panel"><p align="center"><b>Stock Panel</b>: Intraday tape, block orders, peer linkages & intel</p></td>
+    <td width="50%"><img src="docs/images/ai-switch.jpg" alt="AI Switchboard"><p align="center"><b>AI Switchboard</b>: Per-task provider routing, quotas & failover</p></td>
   </tr>
 </table>
 
-<sub>截图使用的是某个交易日的公开行情数据；群聊内容和个人信息已去掉，部分文字为演示内容。</sub>
+<sub>Screenshots use public market data from a historical trading day; private group chats and personal identifiers have been removed.</sub>
 
-## 目录
+---
 
-- [功能特点](#功能特点)
-- [快速开始](#快速开始)
-- [它每天给你什么](#它每天给你什么)
-- [信息来源](#信息来源)
-- [三个桌面工具](#三个桌面工具)
-- [换成你想盯的股票](#换成你想盯的股票)
-- [整体流程](#整体流程)
-- [常用命令](#常用命令)
-- [常见问题](#常见问题)
-- [路线图](#路线图)
-- [参与贡献](#参与贡献)
-- [致谢](#致谢) · [免责声明](#免责声明) · [开源协议](#开源协议)
+## Architecture
 
-## 功能特点
+```mermaid
+flowchart LR
+  X["X (xAI Responses API x_search<br/>or Grok Bot Inbox)"] --> DB[(Local SQLite DB)]
+  FS[Feishu / Lark Groups] --> DB
+  FIL["Filings / SSE Q&A<br/>Xueqiu / SEC EDGAR"] --> DB
+  Q[10s Live Quotes] --> DB
+  Q --> AN[Anomaly Detector]
+  DB --> J["LLM Grader (xAI Grok / OpenAI-compat)<br/>4-Tier Priority + A–D Credibility"]
+  J --> P["Alert Engine<br/>Dedup / Escalation / Rate-Limit"]
+  AN --> P
+  P --> W[WeChat via WxPusher]
+  DB --> R[Morning / Midday / Close / Evening Reports]
+  R --> W
+  DB --> F[3-Map Post-Close Workbench]
+  DB --> L[Intraday Live Dashboard]
+  SW["AI Switchboard<br/>(xAI API / Grok Build CLI / Fallbacks)"] -.Per-task routing & failover.-> J
+  SW -.-> R
+```
 
-- 📡 **多源采集，接你自己的账号**：飞书群用你本人的飞书账号读你加入的群（付费群也行），X 用你自己的 xAI key 或 Grok Bot，公告、e 互动、实时行情、雪球、美国 SEC 公告都能接。
-- 🧠 **AI 分级，不漏不吵**：每条消息定红黄蓝灰四级和 A–D 可信度，同一件事多个来源会自动归并、升级；还有每日"噪音抽查"防漏判。
-- 📲 **该推的马上推**：红色立刻单条推到微信、附 AI 深度分析；黄色盘中立刻推、盘后打包；每小时有推送上限，不会刷屏。大盘级重大事件（国常会、国家队等）即使和个股无关也会推。
-- 📈 **股价异动自动找原因**：5 分钟急涨急跌、日内越过 3% / 5% / 7%、放量、跑输大盘，都会结合当时的消息推给你。
-- 🗺️ **三图复盘工作台**：收盘后把盘面整理成情绪、资金、风险三张地图，数字全部由程序计算，AI 只写结论。
-- 👀 **实时看盘台**：盘中每分钟更新情绪温度、涨跌停与炸板、高标、板块，个股专区每 15 秒刷新。
-- 🔀 **AI 切换台**：接任何兼容 OpenAI 格式的 AI（DeepSeek、Kimi、通义千问、智谱、OpenAI……），也可以把反重力、Grok、Devin 这类订阅排进兜底顺序；额度用完自动换下一家。
-- 🤖 **AI 可以直接帮你部署**：仓库里有写给 AI 助手的部署手册 [AGENTS.md](AGENTS.md)，把链接发给它就行。
-- 🔒 **数据只在你自己电脑上**：消息、数据库、密钥都存在本机，网页只开在 127.0.0.1。
+---
 
-## 快速开始
+## Key Features
 
-### 方式一：让 AI 帮你部署（推荐）
+- **Multi-Source Ingestion**: X (`xAI x_search` API or Grok Bot inbox), Feishu groups (via official [lark-cli](https://github.com/larksuite/cli) under your own identity), CNINFO/Eastmoney announcements, SSE investor Q&A, 10s live quotes (Tencent + mootdx), Yahoo Finance overseas tickers, Xueqiu, and US SEC EDGAR filings (8-K / 10-Q / 10-K).
+- **4-Tier AI Grading + Anti-Miss Audit**: Classifies every message with priority (`🔴/🟡/🔵/⚪`) and credibility (`A–D`), merges duplicate stories across sources and upgrades severity, and runs a daily "noise audit" sampling discarded items to catch false negatives.
+- **Real-Time Anomaly Detection & Attribution**: Detects 5-minute sharp moves, intraday ±3%/5%/7% threshold crossings, 3× volume spikes, and CSI 300 divergence, then immediately queries the LLM with recent context to explain the likely catalyst.
+- **Deterministic Numbers, AI Conclusions**: In the 3-Map Post-Close Review Dashboard (Sentiment, Capital Flow, Risk), all numerical metrics are computed deterministically in Python while the LLM only synthesizes narrative takeaways.
+- **AI Switchboard & Quota Guard**: Route each pipeline stage independently across xAI API or any OpenAI-compatible provider, with 5-hour request budgeting, report reservations, 429 backoff, and automatic failover.
+- **Local-First Privacy**: All SQLite databases, API keys, reports, and dashboards (`127.0.0.1:8848`) stay strictly on your local machine.
 
-把仓库链接 `https://github.com/lizhilei1988-max/fenghuotai` 发给你的 AI 编程助手（Claude Code、Codex、Cursor 等能在你电脑上执行命令的助手），对它说：
+---
 
-> 读一下这个项目的 AGENTS.md，帮我在这台 Mac 上部署好。
+## Quick Start
 
-它会按 [AGENTS.md](AGENTS.md) 一步步装好，过程中只会找你要这几样东西：
+### Option 1: Deploy with an AI Coding Agent (Recommended)
 
-| 要准备的 | 用来做什么 | 哪里拿 |
-|---|---|---|
-| 想盯的股票 | 代码和名称，如 600519 贵州茅台 | — |
-| 一个 AI 接口的 API key | 给消息分级、写报告 | DeepSeek、Kimi 开放平台、通义千问、智谱、OpenAI 等任选 |
-| WxPusher 的 appToken 和 UID | 推送到微信 | [wxpusher.zjiecode.com](https://wxpusher.zjiecode.com) 免费注册 |
-| 你的飞书群（可选） | 读你加入的群里的消息 | 用你自己的飞书账号登录授权，勾选要监控的群 |
-| 你的 X（可选） | 搜 X 上的相关帖子、看你关注的账号 | 自己的 xAI API key，或让 Grok Bot 定时搜索 |
+Point **Grok Build** (or Claude Code, Codex, Cursor) to this repository and say:
 
-### 方式二：自己动手
+> *"Read AGENTS.md in this repo and deploy Fenghuotai on this Mac."*
+
+### Option 2: Manual Setup (macOS, Python 3.11+)
 
 ```bash
 git clone https://github.com/lizhilei1988-max/fenghuotai.git ~/Documents/fenghuotai
 cd ~/Documents/fenghuotai
-bash deploy/install.sh                 # 建环境、装依赖、生成 config.toml、注册开机自启
-.venv/bin/python run.py setup          # 问答式填写：股票、AI 接口、微信推送、X 接法
-.venv/bin/python run.py draft-profile  # 让 AI 起草这只股票的行业知识卡和关键词（换股票时必做，之后检查一遍）
-.venv/bin/python run.py setup-feishu   # 可选：选要监控的飞书群（先双击 scripts/飞书登录.command 登录）
-.venv/bin/python run.py check          # 逐项检查
-.venv/bin/python run.py test-push      # 微信应收到一条测试消息
-.venv/bin/python run.py app            # 桌面上生成三个图标
+bash deploy/install.sh                 # create .venv, install deps, generate config.toml, register launchd
+
+# Configure stock, xAI API (or any OpenAI-compatible endpoint), WeChat push, and X search
+.venv/bin/python run.py setup \
+  --stock 601138 --name 工业富联 \
+  --api-name xAI --api-base https://api.x.ai/v1 --api-model grok-4.7 --api-key "$XAI_API_KEY" \
+  --x-mode api --xai-key "$XAI_API_KEY"
+
+.venv/bin/python run.py draft-profile  # AI-drafted industry knowledge card & keywords
+.venv/bin/python run.py setup-feishu   # optional: select Feishu groups to monitor
+.venv/bin/python run.py check          # run full health check
+.venv/bin/python run.py test-push      # verify WeChat push
+.venv/bin/python run.py app            # create desktop app shortcuts for the 3 dashboards
 ```
 
-需要 **macOS** 和 **Python 3.11+**（`brew install python@3.12`）。接飞书群还需要 Node.js（`brew install node`）。
-
-## 它每天给你什么
-
-| 内容 | 时间（北京时间） | 说明 |
-|---|---|---|
-| 🔴 红色实时推送 | 随时 | 重大信息、股价异动，立刻单条推，附 AI 深度分析 |
-| 🟡 黄色推送 | 盘中立刻推，其他时间每小时打包 | 重要信息 |
-| 🔵 蓝色小结 | 盘中每小时打包 | 参考信息、板块动态 |
-| 早报 / 午报 / 收盘报 / 晚报 | 08:30 / 11:35 / 15:35 / 21:00 | 交易日 |
-| 周末摘要 | 周日 20:00 | |
-| 飞书群整理、雪球整理 | 08:30、21:00 | 按主题归纳，不是流水账 |
-| 个股开盘初稿 / 收盘分析 | 09:33 / 收盘后约 15:45 | 收盘分析推到微信 |
-| 大盘级重大事件专报 | 随时 | 国常会、国家队、降准降息这类，即使和个股无直接关系也会推 |
-| 【系统】提醒 | 出问题时 | 来源断流、飞书登录过期、AI 额度用完 |
-
-## 信息来源
-
-| 来源 | 怎么接 | 默认 |
-|---|---|---|
-| 飞书群 | 用你自己的飞书账号（官方命令行 [lark-cli](https://github.com/larksuite/cli)）读你加入的群，含图片和 PDF | 关，运行 `setup-feishu` 后打开 |
-| X | 三选一：自己的 xAI API key / Grok Bot 等助手定时交结果 / 不接 | 不接 |
-| 公司公告、e 互动 | 巨潮、东方财富、上证 e 互动公开页面 | 开 |
-| 实时行情 | 腾讯行情、通达信（mootdx），每 10 秒，带异动检测 | 开 |
-| 隔夜外盘 | 雅虎财经 | 开 |
-| 雪球 | 个股讨论，需要登录 | 关 |
-| 美国 SEC 公告 | 美国大客户 / 同业的 8-K、10-Q、10-K | 关 |
-| tushare | 涨停原因、游资明细等增强数据，填你自己的 token | 关 |
-
-详细步骤见 [docs/信息来源接入.md](docs/信息来源接入.md)。
-
-## 三个桌面工具
-
-运行 `python3 run.py app` 后桌面上会有三个图标，双击打开独立窗口（网页只在本机 127.0.0.1 上，不对外）：
-
-- **三图复盘工作台**：每个交易日收盘后，按"情绪、资金、风险"三张地图整理盘面——情绪温度、涨跌停与连板梯队、成交额前 20、板块资金、龙虎榜与游资、跌停与亏钱效应，再加重点票候选、明日观察清单和你自己的复盘笔记。复盘思路参考了抖音博主「马桶思想家」的三图复盘法。
-- **实时看盘台**：盘中每分钟更新市场情绪、异动和提醒；个股专区每 15 秒刷新行情、大单、关联股联动、相关消息。看盘台本身不调用 AI。
-- **AI 切换台**：每个环节用哪家 AI、按什么顺序兜底，点一下就切换，立刻生效。详见 [docs/AI切换台.md](docs/AI切换台.md)。
-
-为了省额度，复盘工作台和看盘台只在你打开页面时才补数据。
-
-## 换成你想盯的股票
-
-1. `python3 run.py setup --stock 600519 --name 贵州茅台`
-2. `python3 run.py draft-profile`：让 AI 起草行业知识卡（`config.toml` 的 `[stock]`）、搜 X 的关键词和关键词表（`keywords.toml`）。**AI 写的可能有过时或不准的地方，请打开检查一遍**——知识卡写得越具体，分级越准。
-3. 按需改 `[quotes.benchmarks]` 对比基准、`[overseas]` 海外关联标的、`[peers]` 看盘台的联动名单、`[calendar] monthly` 每月固定事件。
-
-仓库里的 `config.example.toml` 和 `keywords.toml` 以工业富联（601138）为完整示例，可以对照着写。
-
-## 整体流程
-
-```mermaid
-flowchart LR
-  A[飞书群] --> D[(本地数据库)]
-  B[X] --> D
-  C[公告 / e互动 / 雪球 / SEC] --> D
-  Q[实时行情] --> D
-  Q --> AN[异动检测]
-  D --> J[AI 分级<br/>红黄蓝灰 + 可信度]
-  J --> P[推送规则<br/>去重 / 合并 / 防刷屏]
-  AN --> P
-  P --> W[微信]
-  D --> R[早午晚报 / 专报]
-  R --> W
-  D --> F[三图复盘工作台]
-  D --> L[实时看盘台]
-  S[AI 切换台] -.选择每个环节用哪家 AI.-> J
-  S -.-> R
-```
-
-代码结构和设计说明见 [docs/开发说明.md](docs/开发说明.md)。
-
-## 常用命令
+Run the **offline test suite** (165 tests, zero API keys or network required):
 
 ```bash
-.venv/bin/python run.py status                 # 运行状态、今日数据量、额度用量
-.venv/bin/python run.py check                  # 逐项检查各来源
-.venv/bin/python run.py ask "今天为什么跌？"     # 用最近 3 天的信息回答问题
-.venv/bin/python run.py report evening         # 立刻补发一份晚报
-.venv/bin/python run.py x-routine              # 生成给 Grok Bot 的搜 X 例行任务说明
-.venv/bin/python run.py --version              # 查看版本
-tail -f ~/fenghuotai_data/logs/monitor.log     # 看实时日志
+python3 tests/run_all.py
 ```
 
-改了 `config.toml` 或 `keywords.toml` 不用重启，程序会自己重新加载。所有报告也会存一份在 `~/fenghuotai_data/reports/`。
+---
 
-## 常见问题
+## Documentation
 
-<details>
-<summary><b>什么都没收到？</b></summary>
+- [docs/GROK_INTEGRATION.md](docs/GROK_INTEGRATION.md) — **xAI & Grok integration guide** (Responses API `x_search`, xAI OpenAI-compatible API, Grok Build read-only sandbox, Grok Bot inbox)
+- [README_CN.md](README_CN.md) — Full Chinese README (完整中文说明)
+- [AGENTS.md](AGENTS.md) — Automated deployment runbook for AI coding agents
+- [docs/信息来源接入.md](docs/信息来源接入.md) — Data source setup guide (Chinese)
+- [docs/AI切换台.md](docs/AI切换台.md) — AI Switchboard & quota management (Chinese)
+- [docs/开发说明.md](docs/开发说明.md) — Codebase architecture & internals (Chinese)
 
-`run.py status` 看状态；`cat /tmp/fenghuotai.err.log` 看错误；`run.py test-push` 测微信推送；确认 `config.toml` 里 `dry_run = false`。
-</details>
+---
 
-<details>
-<summary><b>收到"飞书登录授权可能已失效"？</b></summary>
+## Roadmap
 
-双击 `scripts/飞书登录.command`，或终端执行 `lark-cli auth login --recommend`。
-</details>
+- [x] Multi-source collectors (X via xAI `x_search` / Grok Bot, Feishu, Filings, Quotes, Xueqiu, SEC EDGAR)
+- [x] 4-tier AI grading, cross-source event merging, WeChat push, scheduled briefings
+- [x] 3-Map Post-Close Workbench, Live Market Dashboard, AI Switchboard
+- [x] Turnkey CLI wizard + `AGENTS.md` agentic deployment + 165 offline tests
+- [ ] Structured outputs & native xAI vision OCR for chart/PDF intelligence
+- [ ] Multi-stock portfolio monitoring (A-shares, HK, and US equities)
+- [ ] Additional notification channels (Telegram, Feishu Bot, Email, Discord)
+- [ ] Linux / Windows support and Docker deployment
+- [ ] English UI localization for the three web dashboards
 
-<details>
-<summary><b>一定要用飞书和 X 吗？</b></summary>
+---
 
-不用。只接公告、e 互动和实时行情也能跑，飞书和 X 都是可选的。
-</details>
+## Contributing & Security
 
-<details>
-<summary><b>AI 费用大概多少？</b></summary>
+Contributions, issues, and feature requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+To report a security issue privately, see [SECURITY.md](SECURITY.md).
 
-主要花在逐条判断消息上，用量取决于你接了多少群和多活跃。程序自带额度管家：可以设每 5 小时最多调用多少次，额度紧张时自动加大打包、拉长间隔。建议先用便宜的模型跑几天，在 AI 切换台里看实际用量再调整。
-</details>
+## Disclaimer
 
-<details>
-<summary><b>电脑睡着了 / 死机了怎么办？</b></summary>
+This software is provided for informational and research purposes only and does **not** constitute investment advice. Always verify AI-generated summaries against primary filings and original sources. Users must comply with the Terms of Service of every connected data source and AI provider, must not redistribute paid group content, and must not bypass anti-scraping protections.
 
-安装脚本会把 Mac 设成不睡眠（用了 `--no-pmset` 的话要自己在系统设置里关掉睡眠）。电脑死机时程序没法自己报警，可以到 healthchecks.io 免费建一个检查，把地址填进 `[health] heartbeat_url`。
-</details>
+## License
 
-<details>
-<summary><b>支持 Windows / Linux 吗？</b></summary>
-
-暂时只支持 macOS（开机自启用 launchd，图片识字用 macOS 自带的文字识别）。核心程序是纯 Python，Linux 上可以手动 `python run.py run`，但没有正式测试。欢迎贡献其他平台的支持。
-</details>
-
-更多见 [AGENTS.md 第十节](AGENTS.md#10-出问题时先看这里)。
-
-## 路线图
-
-- [x] 飞书群 / X / 公告 / e 互动 / 行情 / 雪球 / SEC 多源采集
-- [x] AI 分级、事件归并、微信推送、早午晚报
-- [x] 三图复盘工作台、实时看盘台、AI 切换台
-- [x] 安装向导 + 给 AI 助手的部署手册
-- [ ] 同时盯多只股票
-- [ ] 更多推送渠道（Telegram、飞书机器人、邮件）
-- [ ] Linux / Windows 支持、Docker 部署
-- [ ] 港股、美股
-
-有想法欢迎在 [Issues](https://github.com/lizhilei1988-max/fenghuotai/issues) 里提。
-
-## 参与贡献
-
-欢迎提 Issue 和 Pull Request！开始之前请读一下 [CONTRIBUTING.md](CONTRIBUTING.md)。发现安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
-
-```bash
-python3 tests/run_all.py    # 全部离线测试，不需要任何密钥
-```
-
-## 致谢
-
-- 三图复盘的方法参考抖音博主「马桶思想家」的复盘思路。
-- 情绪温度分项和阶段判定借鉴了开源项目 DragonBoard；"数字由程序计算、AI 只写结论"和次日验证借鉴了 vibe-astock。
-- 飞书接入使用飞书官方开源的 [lark-cli](https://github.com/larksuite/cli)；行情数据来自东方财富、腾讯行情、通达信（[mootdx](https://github.com/mootdx/mootdx)）等公开接口。
-
-## 免责声明
-
-- 本项目只做信息收集和整理，**不构成任何投资建议**，据此操作风险自负。
-- AI 会出错：分级、归因、摘要都可能不准，重要信息请核对原文和公告。
-- 请遵守各数据来源的服务条款：飞书群内容只在你自己的电脑上处理，不要外传付费群内容；不要尝试绕过任何网站的反爬或防火墙；用订阅额度调用 AI 前，请确认符合服务商的使用条款。
-- 第三方接口随时可能变化或失效，作者不保证可用性。
-
-## 开源协议
-
-[MIT](LICENSE) © 2026 烽火台 fenghuotai contributors
+[MIT](LICENSE) © 2026 Fenghuotai contributors

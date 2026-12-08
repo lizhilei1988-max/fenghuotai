@@ -108,13 +108,13 @@ tail -n 50 ~/fenghuotai_data/logs/monitor.log   # 没有 ERROR 就好
 
 - 配置文件改了不用重启，程序会在一两分钟内自动用新配置重启（由 launchd 拉起）。
 - 第一次判断消息、出报告要等到有新消息或到了报告时间。想马上看效果：`.venv/bin/python run.py report evening`。
-- 最后用一段话告诉用户：装好了什么、每天几点会收到什么、三个桌面图标怎么用、哪些可选功能还没开（雪球、SEC、tushare、订阅类 AI）。
+- 最后用一段话告诉用户：装好了什么、每天几点会收到什么、三个桌面图标怎么用、哪些可选功能还没开（雪球、SEC、tushare、可选本地 CLI 后端）。
 
 ## 7. 可选功能（用户问到再开）
 
 - **雪球**：有反爬。让用户双击 `scripts/雪球浏览器登录.command` 登录，脚本会自动测试并打开。**不要尝试绕过雪球的防火墙。**
 - **tushare 增强数据**：用户有 tushare token 就填 `[tushare] token`，三图复盘会多出涨停原因、游资明细等。部分接口需要较高积分。
-- **订阅类 AI（反重力 / Grok 命令行 / Devin）**：见 [docs/AI切换台.md](docs/AI切换台.md)。默认关闭；用订阅额度跑自动程序是否符合服务商条款，要提醒用户自己确认。
+- **可选本地 CLI 后端（Grok Build 命令行 / 反重力 / Devin）**：见 [docs/AI切换台.md](docs/AI切换台.md) 与 [docs/GROK_INTEGRATION.md](docs/GROK_INTEGRATION.md)。默认关闭，推荐优先使用按量付费的官方 API（如 xAI API `https://api.x.ai/v1`）；启用任何 CLI 后端前要提醒用户确认符合服务商条款。
 - **外部心跳**：到 healthchecks.io 建一个 5 分钟周期的检查，地址填 `[health] heartbeat_url`，电脑死机或断网时由它提醒用户。
 
 ## 8. 规矩（必须遵守）

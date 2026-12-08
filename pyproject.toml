@@ -1,15 +1,16 @@
 [project]
 name = "fenghuotai"
 version = "0.1.0"
-description = "烽火台：A 股个股实时情报监控与推送（飞书群、X、公告、实时行情，AI 分级后推送到微信）"
+description = "Fenghuotai (烽火台): Local-first 24/7 AI equity intelligence & real-time market monitor powered by xAI Grok and multi-source collectors"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
-keywords = ["a-share", "stock", "monitor", "feishu", "lark", "wechat", "llm", "alert"]
+keywords = ["xai", "grok", "grok-build", "x-search", "ai-agent", "a-share", "stock", "monitor", "feishu", "lark", "wechat", "llm", "alert"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "License :: OSI Approved :: MIT License",
   "Operating System :: MacOS",
+  "Natural Language :: English",
   "Natural Language :: Chinese (Simplified)",
   "Topic :: Office/Business :: Financial :: Investment",
 ]

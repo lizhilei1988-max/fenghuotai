@@ -112,7 +112,7 @@ def basic(args) -> Path:
         if code != g.get("stock_code"):
             print("换了股票：记得运行 python3 run.py draft-profile 起草新的行业知识卡和关键词（或手动改 [stock] 和 keywords.toml）")
 
-    base = args.api_base or _ask("AI 接口地址 base_url（OpenAI 兼容）", api.get("base_url", ""))
+    base = args.api_base or _ask("AI 接口地址 base_url（OpenAI 兼容，如 xAI https://api.x.ai/v1）", api.get("base_url", ""))
     model = args.api_model or _ask("模型名", api.get("model", ""))
     key = args.api_key or _ask("AI 接口的 API key", "", secret=True)
     vals = {k: v for k, v in (("base_url", base), ("model", model), ("api_key", key), ("name", args.api_name)) if v}
