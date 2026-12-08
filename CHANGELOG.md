@@ -17,4 +17,4 @@
 - **安装与部署**：`run.py setup` 安装向导（支持参数一次给齐）、`setup-feishu` 选群、`draft-profile` 让 AI 起草行业知识卡和关键词、`x-routine` 生成 X 例行任务说明、`app` 生成桌面图标；给 AI 助手的部署手册 AGENTS.md。
 - **测试**：165 项离线测试，GitHub Actions 自动运行。
 
-[0.1.0]: https://github.com/lizhilei1988-max/fenghuotai/releases/tag/v0.1.0
+[0.1.0]: https://github.com/lizhilei1988-max/fenghuotai/commits/main

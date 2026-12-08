@@ -4,7 +4,7 @@
 
 <p>
   <a href="https://github.com/lizhilei1988-max/fenghuotai/actions/workflows/tests.yml"><img src="https://github.com/lizhilei1988-max/fenghuotai/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/lizhilei1988-max/fenghuotai/releases"><img src="https://img.shields.io/badge/version-v0.1.0-22d3ee" alt="Version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.1.0-22d3ee" alt="Version"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/platform-macOS-111111?logo=apple&logoColor=white" alt="macOS">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-818cf8" alt="MIT License"></a>
