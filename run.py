@@ -231,6 +231,8 @@ def main():
     ap.add_argument("cmd", choices=["setup", "setup-feishu", "draft-profile", "x-routine", "app", "run", "check",
                                     "feishu-chats", "test-push", "once", "report", "status", "ask", "xueqiu-test"])
     ap.add_argument("arg", nargs="?")
+    from monitor import __version__
+    ap.add_argument("--version", action="version", version=f"烽火台 fenghuotai {__version__}")
     ap.add_argument("--config", default=None, help="配置文件路径，默认是项目里的 config.toml")
     g = ap.add_argument_group("setup 用的参数（都给齐就不用问答，适合 AI 助手或脚本）")
     g.add_argument("--stock", help="股票代码，如 600519")

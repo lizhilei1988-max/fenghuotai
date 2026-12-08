@@ -1,0 +1,21 @@
+name: 💡 功能建议
+description: 想要新的信息来源、推送渠道或页面功能
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: 你想解决什么问题
+      description: 说说你的使用场景
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你设想的做法
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: 参与
+      options:
+        - label: 我愿意帮忙实现或测试

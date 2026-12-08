@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 🔒 安全问题
+    url: https://github.com/lizhilei1988-max/fenghuotai/security/advisories/new
+    about: 发现安全漏洞请私下报告，不要公开提 Issue
+  - name: 📖 部署手册
+    url: https://github.com/lizhilei1988-max/fenghuotai/blob/main/AGENTS.md
+    about: 部署遇到问题，先看看 AGENTS.md 第十节

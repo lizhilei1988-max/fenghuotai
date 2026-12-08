@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1b2e"/>
+      <stop offset="1" stop-color="#050a13"/>
+    </linearGradient>
+    <linearGradient id="tower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#f43f5e"/>
+      <stop offset="0.55" stop-color="#fb923c"/>
+      <stop offset="1" stop-color="#fde047"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="#0b1626"/>
+  <rect x="1.5" y="1.5" width="253" height="253" rx="54.5" fill="none" stroke="#22d3ee" stroke-opacity="0.25" stroke-width="3"/>
+  <!-- 信号波 -->
+  <g fill="none" stroke="#22d3ee" stroke-linecap="round" stroke-width="7" opacity="0.9">
+    <path d="M66 70 a52 52 0 0 0 0 64" stroke-opacity="0.85"/>
+    <path d="M44 54 a78 78 0 0 0 0 96" stroke-opacity="0.45"/>
+    <path d="M190 70 a52 52 0 0 1 0 64" stroke-opacity="0.85"/>
+    <path d="M212 54 a78 78 0 0 1 0 96" stroke-opacity="0.45"/>
+  </g>
+  <!-- 火焰 -->
+  <path filter="url(#glow)" fill="url(#flame)"
+        d="M128 40 C140 58 152 66 150 86 C149 100 139 110 128 110 C117 110 107 100 106 87 C105 74 114 70 118 60 C121 70 126 74 129 74 C132 64 127 52 128 40 Z"/>
+  <!-- 台身：上窄下宽的夯土台，三层 -->
+  <g fill="url(#tower)">
+    <path d="M100 118 H156 L160 146 H96 Z"/>
+    <path d="M92 152 H164 L169 182 H87 Z" opacity="0.92"/>
+    <path d="M83 188 H173 L179 216 H77 Z" opacity="0.84"/>
+  </g>
+  <!-- 垛口 -->
+  <g fill="#0d1b2e">
+    <rect x="112" y="118" width="8" height="8"/>
+    <rect x="136" y="118" width="8" height="8"/>
+  </g>
+</svg>

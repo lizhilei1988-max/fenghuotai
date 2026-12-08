@@ -1,0 +1,33 @@
+name: 🐞 问题反馈
+description: 程序报错、推送不对、页面显示异常
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请确认：**不要贴出任何密钥、token、UID、群 ID 或群聊内容**。
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 你做了什么、期望看到什么、实际看到什么
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: 相关日志
+      description: "`tail -n 50 ~/fenghuotai_data/logs/monitor.log` 或 `python3 run.py check` 的输出（请先删掉敏感信息）"
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: "`python3 run.py --version` 的输出"
+      placeholder: "0.1.0"
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      description: macOS 版本、Python 版本、用的哪家 AI 接口
+      placeholder: "macOS 15.4 / Python 3.12 / DeepSeek"

@@ -297,7 +297,7 @@ class Live:
         # 4 高标
         for h in s["high"][:3]:
             if h["status"] in ("跌停", "大跌"):
-                self._fire(f"high_{h['code']}", "high_drop", "谨慎", f"高标{h['status']}：{h['name']}（昨天 {h['boards_yday']} 板）现 {h['pct']}%，高位风险释放", n)
+                self._fire(f"high_{h['code']}", "high_drop", "谨慎", f"高标{h['status']}：{h['name']}（昨天 {h['boards_yday']} 板）现 {float(h['pct']):+.2f}%，高位风险释放", n)
             elif h["status"].startswith("晋级"):
                 self._fire(f"high_up_{h['code']}", "high_up", "关注", f"高标{h['status']}：{h['name']}，情绪延续", n)
         # 5 板块涨停潮 + 消息共振
