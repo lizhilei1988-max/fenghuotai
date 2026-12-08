@@ -237,7 +237,9 @@ def main():
     g = ap.add_argument_group("setup 用的参数（都给齐就不用问答，适合 AI 助手或脚本）")
     g.add_argument("--stock", help="股票代码，如 600519")
     g.add_argument("--name", help="股票简称，如 贵州茅台")
-    g.add_argument("--api-base", help="AI 接口地址（OpenAI 兼容），如 https://api.deepseek.com")
+    g.add_argument("--provider", choices=["xai", "deepseek", "openai", "kimi"],
+                   help="一键选用常见 AI 服务商预设（如 xai 会自动填 https://api.x.ai/v1 并默认开启 X 的 x_search）")
+    g.add_argument("--api-base", help="AI 接口地址（OpenAI 兼容），如 https://api.x.ai/v1")
     g.add_argument("--api-model", help="模型名")
     g.add_argument("--api-key", help="AI 接口的 API key")
     g.add_argument("--api-name", help="AI 接口在页面上显示的名字，如 DeepSeek")

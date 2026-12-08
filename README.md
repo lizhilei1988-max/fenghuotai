@@ -4,7 +4,7 @@
 
 <p>
   <a href="https://github.com/lizhilei1988-max/fenghuotai/actions/workflows/tests.yml"><img src="https://github.com/lizhilei1988-max/fenghuotai/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.1.0-22d3ee" alt="Version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.1.1-22d3ee" alt="Version"></a>
   <a href="docs/GROK_INTEGRATION.md"><img src="https://img.shields.io/badge/xAI%20%26%20Grok-Ready-000000?logo=x&logoColor=white" alt="xAI & Grok Ready"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/platform-macOS-111111?logo=apple&logoColor=white" alt="macOS">
@@ -104,11 +104,11 @@ git clone https://github.com/lizhilei1988-max/fenghuotai.git ~/Documents/fenghuo
 cd ~/Documents/fenghuotai
 bash deploy/install.sh                 # create .venv, install deps, generate config.toml, register launchd
 
-# Configure stock, xAI API (or any OpenAI-compatible endpoint), WeChat push, and X search
+# Configure stock, xAI API + live X x_search in one command (or use any OpenAI-compatible endpoint)
 .venv/bin/python run.py setup \
   --stock 601138 --name 工业富联 \
-  --api-name xAI --api-base https://api.x.ai/v1 --api-model grok-4.7 --api-key "$XAI_API_KEY" \
-  --x-mode api --xai-key "$XAI_API_KEY"
+  --provider xai --api-key "$XAI_API_KEY" \
+  --x-accounts "@nvidia,@xai"
 
 .venv/bin/python run.py draft-profile  # AI-drafted industry knowledge card & keywords
 .venv/bin/python run.py setup-feishu   # optional: select Feishu groups to monitor
@@ -117,7 +117,7 @@ bash deploy/install.sh                 # create .venv, install deps, generate co
 .venv/bin/python run.py app            # create desktop app shortcuts for the 3 dashboards
 ```
 
-Run the **offline test suite** (165 tests, zero API keys or network required):
+Run the **offline test suite** (186 tests across 10 suites, zero API keys or network required):
 
 ```bash
 python3 tests/run_all.py
@@ -141,7 +141,7 @@ python3 tests/run_all.py
 - [x] Multi-source collectors (X via xAI `x_search` / Grok Bot, Feishu, Filings, Quotes, Xueqiu, SEC EDGAR)
 - [x] 4-tier AI grading, cross-source event merging, WeChat push, scheduled briefings
 - [x] 3-Map Post-Close Workbench, Live Market Dashboard, AI Switchboard
-- [x] Turnkey CLI wizard + `AGENTS.md` agentic deployment + 165 offline tests
+- [x] Turnkey CLI wizard (`--provider xai`) + `AGENTS.md` agentic deployment + 186 offline tests (including dedicated `tests/test_xai.py`)
 - [ ] Structured outputs & native xAI vision OCR for chart/PDF intelligence
 - [ ] Multi-stock portfolio monitoring (A-shares, HK, and US equities)
 - [ ] Additional notification channels (Telegram, Feishu Bot, Email, Discord)

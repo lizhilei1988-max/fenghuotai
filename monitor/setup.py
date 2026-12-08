@@ -96,12 +96,44 @@ def _ask(prompt: str, default: str = "", secret: bool = False) -> str:
     return v.strip() or default
 
 
+# ---------------- 常见 AI 服务商预设 ----------------
+PROVIDERS: dict[str, dict[str, str]] = {
+    "xai": {
+        "name": "xAI Grok",
+        "base_url": "https://api.x.ai/v1",
+        "model": "grok-4.7",
+        "link": "https://console.x.ai/",
+    },
+    "deepseek": {
+        "name": "DeepSeek",
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-chat",
+        "link": "https://platform.deepseek.com/",
+    },
+    "openai": {
+        "name": "OpenAI",
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-4o-mini",
+        "link": "https://platform.openai.com/",
+    },
+    "kimi": {
+        "name": "Kimi",
+        "base_url": "https://api.moonshot.cn/v1",
+        "model": "moonshot-v1-8k",
+        "link": "https://platform.moonshot.cn/",
+    },
+}
+
+
 # ---------------- 基本设置 ----------------
 def basic(args) -> Path:
     """股票、AI 接口、微信推送、X 接法。参数给了就直接用，没给且在终端里就问"""
     path = ensure_config(args.config)
     cfg = tomllib.loads(path.read_text(encoding="utf-8"))
     g, api, wx, x = (cfg.get(k, {}) for k in ("general", "api", "wxpusher", "x"))
+
+    prov_key = (getattr(args, "provider", None) or "").strip().lower()
+    preset = PROVIDERS.get(prov_key, {}) if prov_key else {}
 
     code = args.stock or _ask("股票代码（6 位）", g.get("stock_code", ""))
     name = args.name or _ask("股票简称", g.get("stock_name", ""))
@@ -112,10 +144,12 @@ def basic(args) -> Path:
         if code != g.get("stock_code"):
             print("换了股票：记得运行 python3 run.py draft-profile 起草新的行业知识卡和关键词（或手动改 [stock] 和 keywords.toml）")
 
-    base = args.api_base or _ask("AI 接口地址 base_url（OpenAI 兼容，如 xAI https://api.x.ai/v1）", api.get("base_url", ""))
-    model = args.api_model or _ask("模型名", api.get("model", ""))
-    key = args.api_key or _ask("AI 接口的 API key", "", secret=True)
-    vals = {k: v for k, v in (("base_url", base), ("model", model), ("api_key", key), ("name", args.api_name)) if v}
+    base = args.api_base or preset.get("base_url") or _ask("AI 接口地址 base_url（OpenAI 兼容，如 xAI https://api.x.ai/v1）", api.get("base_url", ""))
+    model = args.api_model or preset.get("model") or _ask("模型名", api.get("model", ""))
+    key = args.api_key or (args.xai_key if prov_key == "xai" else "") or _ask("AI 接口的 API key", "", secret=True)
+    api_name = args.api_name or preset.get("name", "")
+    api_link = preset.get("link", "")
+    vals = {k: v for k, v in (("base_url", base), ("model", model), ("api_key", key), ("name", api_name), ("link", api_link)) if v}
     if vals:
         set_values(path, "api", vals)
 
@@ -129,17 +163,21 @@ def basic(args) -> Path:
     if vals:
         set_values(path, "wxpusher", vals)
 
-    mode = args.x_mode or _ask("X 接法：api / inbox / off", x.get("mode", "off"))
+    default_x_mode = "api" if (prov_key == "xai" and (args.xai_key or key)) else x.get("mode", "off")
+    mode = args.x_mode or (default_x_mode if prov_key == "xai" and not sys.stdin.isatty() else _ask("X 接法：api / inbox / off", default_x_mode))
     if mode:
         if mode not in ("api", "inbox", "off"):
             raise SystemExit("X 接法只能是 api、inbox、off")
         vals = {"mode": mode}
-        if args.xai_key:
-            vals["xai_api_key"] = args.xai_key
+        xai_key = args.xai_key or (key if prov_key == "xai" and mode == "api" else "")
+        if xai_key:
+            vals["xai_api_key"] = xai_key
         elif mode == "api" and not x.get("xai_api_key"):
             k = _ask("xAI API key", "", secret=True)
             if k:
                 vals["xai_api_key"] = k
+        if prov_key == "xai" and mode == "api" and model:
+            vals["xai_model"] = model
         if args.x_accounts is not None:
             vals["accounts"] = [a.strip() for a in args.x_accounts.split(",") if a.strip()]
         if args.x_topics:

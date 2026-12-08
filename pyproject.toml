@@ -1,6 +1,6 @@
 [project]
 name = "fenghuotai"
-version = "0.1.0"
+version = "0.1.1"
 description = "Fenghuotai (烽火台): Local-first 24/7 AI equity intelligence & real-time market monitor powered by xAI Grok and multi-source collectors"
 readme = "README.md"
 license = { text = "MIT" }

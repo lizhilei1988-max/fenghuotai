@@ -2,6 +2,14 @@
 
 本项目的版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.1] - 2026-12-07
+
+### 新增与优化
+
+- **一键 xAI 预设（`run.py setup --provider xai`）**：支持 `xai`、`deepseek`、`openai`、`kimi` 服务商预设；选用 `xai` 时自动配置 `https://api.x.ai/v1`、默认 Grok 模型、控制台链接，并默认启用 `[x] mode = "api"` 复用密钥。
+- **xAI & Grok 专项离线测试（`tests/test_xai.py`）**：新增 21 项离线测试，覆盖 `--provider xai` 配置写入与参数覆盖、`XAI.search`（`/v1/responses` + `x_search` + `from_date` + 10 账号截断 + 双响应格式解析）、`XApiCollector` 多账号自动分批与去重，以及 `grok_cli.py` 只读沙箱与防提示词注入守卫。
+- **文档升级**：`README.md` 升级为英文主文档（中文版移至 `README_CN.md`），新增英文专属集成指南 `docs/GROK_INTEGRATION.md`。
+
 ## [0.1.0] - 2026-12-07
 
 首个开源版本。
